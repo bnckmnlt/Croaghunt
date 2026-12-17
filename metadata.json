@@ -1,0 +1,6 @@
+{
+  "name": "Identifier",
+  "description": "Forensic trading card order verification studio that audits unboxing and counting videos against Expected Manifests to generate cryptographically signed Evidence Bundles.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,50 @@
+name: CI & Release Gate
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Secret Hygiene, Guardrails, Typecheck, Tests & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify zero .env files, private keys, context PDFs, or internal basis docs are tracked in Git
+        run: |
+          TRACKED_FORBIDDEN=$(git ls-files | grep -E '(^|/)\.env($|\.(?!example$))|\.(pem|key|p12|pfx|keystore|pdf)$|ai-studio-context|aistudio-context|^(public|src)/assets/aistudio/|(^|/)(AGENTS|CLAUDE|GEMINI|CODING_STANDARDS|SPEC|ADRs|GLOSSARY|PRD|PLAN|IMPLEMENTATION_PLAN)\.md$|^docs/(basis|internal|specs|drafts)/' || true)
+          if [ -n "$TRACKED_FORBIDDEN" ]; then
+            echo "Error: Secret file, private key, AI Studio context PDF, or internal basis doc is tracked in Git:"
+            echo "$TRACKED_FORBIDDEN"
+            exit 1
+          fi
+
+      - name: Scan repository for hardcoded API keys or client-prefixed secret names
+        run: |
+          if grep -rnIE 'AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z_-]{20,}|ch_saas_[0-9a-f]{24,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(VITE|PUBLIC|NEXT_PUBLIC|REACT_APP)_(GEMINI|POLAR|ED25519|PRIVATE|SECRET)' src/ docs/ public/ server.ts vite.config.ts index.html .env.example README.md SECURITY.md CONTRIBUTING.md CHANGELOG.md --exclude='*.test.ts'; then
+            echo "Error: Potential hardcoded credential or client-exposed secret prefix detected."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run repository guardrails, TypeScript typecheck & contract tests
+        run: npm run check
+
+      - name: Build production frontend bundle
+        run: npm run build

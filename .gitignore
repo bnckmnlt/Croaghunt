@@ -1,0 +1,96 @@
+# Dependencies & package manager credentials
+node_modules/
+.pnp/
+.pnp.js
+.npmrc
+.yarnrc.yml
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+coverage/
+server.js
+*.tsbuildinfo
+
+# Environment variables, secrets & cryptographic private keys
+# NEVER commit .env files or signing keys; keep only .env.example tracked.
+.env
+.env.*
+*.env
+!.env.example
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.sig
+*credentials*.json
+*service-account*.json
+*secret*.json
+
+# Tauri v2 Rust desktop artifacts & local overrides
+src-tauri/target/
+src-tauri/WixTools/
+src-tauri/gen/schemas/
+src-tauri/tauri.conf.local.json
+src-tauri/binaries/*
+
+# Logs & runtime caches
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vite/
+.cache/
+
+# AI Studio context attachments, internal planning/basis specs & browser verification
+# Only public product documentation (README.md, docs/PRODUCT.md, docs/BRAND_GUIDELINES.md,
+# SECURITY.md, CONTRIBUTING.md, CHANGELOG.md, LICENSE) should be pushed to GitHub.
+.aistudio/
+public/assets/aistudio/
+public/assets/aistudio/**
+src/assets/aistudio/
+src/assets/aistudio/**
+*ai-studio-context*
+*aistudio-context*
+*.pdf
+.playwright-cli/
+playwright-report/
+test-results/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+CODING_STANDARDS.md
+SPEC.md
+ADRs.md
+GLOSSARY.md
+PRD.md
+PLAN.md
+IMPLEMENTATION_PLAN.md
+docs/basis/
+docs/internal/
+docs/specs/
+docs/drafts/
+*.local.md
+
+# Local exported Evidence Bundles & media recordings
+*.mp4
+*.mov
+*.webm
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

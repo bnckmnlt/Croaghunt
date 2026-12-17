@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Croaghunt Investigation Palette (60-30-10 discipline) */
+  --color-ch-canvas: #0A0E19;
+  --color-ch-chrome: #0D1220;
+  --color-ch-surface: #111728;
+  --color-ch-elevated: #161F35;
+  --color-ch-border: #222D47;
+  --color-ch-indigo: #4F7CFF;
+  --color-ch-indigo-hover: #668EFF;
+  --color-ch-amber: #F5B82E;
+  --color-ch-coral: #E85D4A;
+  --color-ch-emerald: #22C55E;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #0A0E19;
+  --bg-chrome: #0D1220;
+  --bg-surface: #111728;
+  --bg-elevated: #161F35;
+  --border-subtle: #222D47;
+  --text-primary: #F1F5FF;
+  --text-secondary: #9BA8C7;
+  --accent-indigo: #4F7CFF;
+  --accent-amber: #F5B82E;
+  --accent-coral: #E85D4A;
+  --accent-emerald: #22C55E;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    letter-spacing: 0.005em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: 0em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Native desktop application frame & scrollbar rhythm */
+.desktop-chrome {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.desktop-scroll {
+  scrollbar-gutter: stable;
+}
+
+/* Tactile Collector's Optical Inspection Desk Backdrop (whisper-subtle <3% dot texture) */
+.ch-workbench-bg {
+  background-color: #080C16;
+  background-image:
+    radial-gradient(920px 520px at 10% -6%, rgba(79, 124, 255, 0.075), transparent 68%),
+    radial-gradient(760px 440px at 92% -8%, rgba(245, 184, 46, 0.042), transparent 65%),
+    radial-gradient(rgba(143, 176, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to right, rgba(110, 142, 220, 0.012) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 142, 220, 0.012) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    28px 28px,
+    140px 140px,
+    140px 140px;
+  background-position:
+    0 0,
+    0 0,
+    14px 14px,
+    0 0,
+    0 0;
+}
+
+/* Transparent checkerboard utility for Brand Asset logo previews */
+.bg-transparency-grid {
+  background-color: #0E1424;
+  background-image:
+    linear-gradient(45deg, #162038 25%, transparent 25%),
+    linear-gradient(-45deg, #162038 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #162038 75%),
+    linear-gradient(-45deg, transparent 75%, #162038 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Subtle splash entrance motion (compositor-only transform & opacity) */
+@keyframes chSplashRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-splash-rise {
+  animation: chSplashRise 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle native desktop scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #23304D;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #33456D;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
