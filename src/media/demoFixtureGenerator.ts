@@ -135,7 +135,7 @@ export function generateSampleOrderSourceImage(): OrderSourceAsset {
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, 960, 74);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 23px "Geist Mono", monospace';
   ctx.fillText('Marketplace Order Summary  #TCG-2026-48192', 32, 46);
 
   // Buyer Shipping Address block (target for Privacy Masking Brush)
@@ -146,16 +146,16 @@ export function generateSampleOrderSourceImage(): OrderSourceAsset {
   ctx.strokeRect(32, 96, 896, 114);
 
   ctx.fillStyle = '#92400e';
-  ctx.font = '700 13px "JetBrains Mono", monospace';
+  ctx.font = '700 13px "Geist Mono", monospace';
   ctx.fillText('SHIPPING ADDRESS (USE PRIVACY MASKING BRUSH TO REDACT BEFORE PARSE)', 50, 122);
   ctx.fillStyle = '#0f172a';
-  ctx.font = '600 18px "DM Sans", sans-serif';
+  ctx.font = '600 18px "Instrument Sans", sans-serif';
   ctx.fillText('Alex Collector — 742 Evergreen Terrace, Apt 4B', 50, 154);
   ctx.fillText('Portland, OR 97205   |   Visa ending in 4242', 50, 184);
 
   // Line items table
   ctx.fillStyle = '#0f172a';
-  ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 15px "Geist Mono", monospace';
   ctx.fillText('QTY', 40, 256);
   ctx.fillText('CARD NAME & PRINTING', 120, 256);
   ctx.fillText('FINISH', 640, 256);
@@ -185,21 +185,21 @@ export function generateSampleOrderSourceImage(): OrderSourceAsset {
     ctx.strokeRect(32, ry - 32, 896, 62);
 
     ctx.fillStyle = r.qty === '—' ? '#b45309' : '#0f172a';
-    ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.font = '700 18px "Geist Mono", monospace';
     ctx.fillText(r.qty, 48, ry + 6);
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = '600 19px "DM Sans", sans-serif';
+    ctx.font = '600 19px "Instrument Sans", sans-serif';
     ctx.fillText(r.name, 120, ry + 6);
 
     ctx.fillStyle = '#334155';
-    ctx.font = '600 16px "JetBrains Mono", monospace';
+    ctx.font = '600 16px "Geist Mono", monospace';
     ctx.fillText(r.finish, 640, ry + 6);
     ctx.fillText(r.price, 830, ry + 6);
   });
 
   ctx.fillStyle = '#475569';
-  ctx.font = '500 14px "JetBrains Mono", monospace';
+  ctx.font = '500 14px "Geist Mono", monospace';
   ctx.fillText('Order Total: $219.50   |   Seller: EmeraldCitySingles   |   Tracking: 9405 5118 9956 2041', 40, 640);
 
   const dataUrl = canvas.toDataURL('image/png');
@@ -265,7 +265,7 @@ function drawSyntheticCardOnDesk(
   ctx.strokeRect(cx + 18, cy + 18, cw - 36, 42);
 
   ctx.fillStyle = '#0f172a';
-  ctx.font = '700 18px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 17px "Geist Mono", monospace';
   ctx.fillText(card.cardName, cx + 26, cy + 45);
 
   // Clean geometric art frame placeholder (zero copyrighted stock card art)
@@ -276,7 +276,7 @@ function drawSyntheticCardOnDesk(
   ctx.fillRect(cx + 18, cy + 68, cw - 36, 170);
 
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.font = '600 13px "JetBrains Mono", monospace';
+  ctx.font = '600 13px "Geist Mono", monospace';
   ctx.fillText('PHYSICAL CARD SURFACE', cx + 32, cy + 158);
   ctx.fillText(card.finish === 'FOIL' ? 'FOIL SHEEN' : 'MATTE NON-FOIL', cx + 32, cy + 180);
 
@@ -284,14 +284,14 @@ function drawSyntheticCardOnDesk(
   ctx.fillStyle = '#f1f5f9';
   ctx.fillRect(cx + 18, cy + 246, cw - 36, 30);
   ctx.fillStyle = '#1e293b';
-  ctx.font = '600 13px "DM Sans", sans-serif';
+  ctx.font = '600 13px "Instrument Sans", sans-serif';
   ctx.fillText(card.manaOrType, cx + 26, cy + 266);
 
   // Rules text box
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(cx + 18, cy + 284, cw - 36, 78);
   ctx.fillStyle = '#334155';
-  ctx.font = '500 13px "DM Sans", sans-serif';
+  ctx.font = '500 13px "Instrument Sans", sans-serif';
   ctx.fillText('English Trading Card Single', cx + 26, cy + 312);
   ctx.fillText(`Finish: ${card.finish.replace('_', ' ')}`, cx + 26, cy + 334);
 
@@ -299,7 +299,7 @@ function drawSyntheticCardOnDesk(
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(cx + 12, cy + ch - 46, cw - 24, 34);
   ctx.fillStyle = '#f8fafc';
-  ctx.font = '700 15px "JetBrains Mono", monospace';
+  ctx.font = '700 15px "Geist Mono", monospace';
   ctx.fillText(
     `${card.setCode} EN   #${card.collectorNumber}   ${card.finish === 'FOIL' ? '★' : 'NON-FOIL'}`,
     cx + 22,
@@ -350,9 +350,9 @@ function drawUnboxingMailerFrame(
   ctx.strokeRect(mx + 44, my + 48, 340, 170);
 
   ctx.fillStyle = '#0f172a';
-  ctx.font = '800 18px "JetBrains Mono", monospace';
+  ctx.font = '800 18px "Geist Mono", monospace';
   ctx.fillText('USPS PRIORITY MAIL', mx + 60, my + 80);
-  ctx.font = '600 14px "JetBrains Mono", monospace';
+  ctx.font = '600 14px "Geist Mono", monospace';
   ctx.fillText('TRK: 9405 5118 9956 2041', mx + 60, my + 112);
   ctx.fillText('ORDER: #TCG-2026-48192', mx + 60, my + 138);
 
@@ -363,7 +363,7 @@ function drawUnboxingMailerFrame(
 
   // Seal cut progress line
   ctx.fillStyle = '#0f172a';
-  ctx.font = '700 16px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 15px "Geist Mono", monospace';
   ctx.fillText(
     progress < 0.6
       ? 'UNBOXING PHASE — VERIFYING SEALED MAILER'

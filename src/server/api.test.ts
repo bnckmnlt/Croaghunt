@@ -481,7 +481,7 @@ test('Seam 2E: client-env secret boundary, error token redaction, and raw-body P
   await new Promise<void>((resolve) => srv1.listen(0, '127.0.0.1', resolve));
   const port1 = (srv1.address() as { port: number }).port;
 
-  // 3b. Configured secret with rawBody capture -> 401 on bad sig, 200 on exact raw-body HMAC
+  // 3b. Configured secret + billingCheckoutBaseUrl with rawBody capture -> 401 on bad sig, 200 on exact raw-body HMAC, and validated HTTPS redirect on /billing/checkout
   const webhookSecret = 'whsec_test_croaghunt_raw_hmac';
   const appConfigured = express();
   appConfigured.use(
@@ -495,9 +495,10 @@ test('Seam 2E: client-env secret boundary, error token redaction, and raw-body P
     '/api',
     createApiRouter({
       gemini: stubGemini,
-      credits: new CreditStore(1),
+      credits: new CreditStore(3),
       signer: new SigningService(),
       polarWebhookSecret: webhookSecret,
+      billingCheckoutBaseUrl: 'https://polar.sh/croaghunt/checkout',
       requireWebhookSecret: true,
     })
   );
@@ -509,12 +510,36 @@ test('Seam 2E: client-env secret boundary, error token redaction, and raw-body P
     const res503 = await fetch(`http://127.0.0.1:${port1}/api/webhooks/polar`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ eventType: 'order.paid', productId: 'pack_5', orderId: 'ord_1' }),
+      body: JSON.stringify({ eventType: 'order.paid', productId: 'pack_15', orderId: 'ord_1' }),
     });
     assert.equal(res503.status, 503);
 
+    // Production /api/billing/checkout fails closed (503) when billingCheckoutBaseUrl is unset
+    const checkout503 = await fetch(`http://127.0.0.1:${port1}/api/billing/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: 'collector_monthly' }),
+    });
+    assert.equal(checkout503.status, 503);
+
+    // Production /api/billing/checkout returns validated HTTPS Polar redirect URL when configured
+    const checkoutRedirect = await fetch(`http://127.0.0.1:${port2}/api/billing/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: 'collector_monthly' }),
+    });
+    assert.equal(checkoutRedirect.status, 200);
+    const redirectData = (await checkoutRedirect.json()) as {
+      mode: string;
+      checkoutUrl: string;
+    };
+    assert.equal(redirectData.mode, 'redirect');
+    assert.ok(redirectData.checkoutUrl.startsWith('https://polar.sh/croaghunt/checkout?'));
+    assert.ok(redirectData.checkoutUrl.includes('product=collector_monthly'));
+
     // Pretty-printed raw JSON body (differs from JSON.stringify(req.body)) proves raw-buffer HMAC works
-    const prettyPayload = '{\n  "eventType": "order.paid",\n  "productId": "pack_5",\n  "orderId": "ord_raw_1"\n}';
+    const prettyPayload =
+      '{\n  "eventType": "order.paid",\n  "productId": "pack_15",\n  "orderId": "ord_raw_1"\n}';
     const validSig = cryptoMod
       .createHmac('sha256', webhookSecret)
       .update(Buffer.from(prettyPayload, 'utf8'))
@@ -540,7 +565,7 @@ test('Seam 2E: client-env secret boundary, error token redaction, and raw-body P
     });
     assert.equal(res200.status, 200);
     const data200 = (await res200.json()) as { credited: number };
-    assert.equal(data200.credited, 5);
+    assert.equal(data200.credited, 15);
   } finally {
     await new Promise<void>((resolve) => srv1.close(() => resolve()));
     await new Promise<void>((resolve) => srv2.close(() => resolve()));

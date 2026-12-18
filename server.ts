@@ -63,7 +63,7 @@ async function startServer() {
     })
   );
 
-  const creditStore = new CreditStore(2, 'collector@croaghunt.local');
+  const creditStore = new CreditStore(3, 'collector@croaghunt.local');
   const signingService = new SigningService(process.env.ED25519_PRIVATE_KEY_PEM);
   const geminiService = new GeminiVerificationService();
   const saasAuthStore = new SaasAuthStore(process.env.CROAGHUNT_SAAS_UPSTREAM_URL);
@@ -76,6 +76,8 @@ async function startServer() {
       signer: signingService,
       saasAuth: saasAuthStore,
       polarWebhookSecret: process.env.POLAR_WEBHOOK_SECRET,
+      billingCheckoutBaseUrl:
+        process.env.CROAGHUNT_SAAS_BILLING_URL || process.env.POLAR_CHECKOUT_URL,
       requireWebhookSecret: isProd,
     })
   );

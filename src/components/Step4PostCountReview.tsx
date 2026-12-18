@@ -18,6 +18,12 @@ import { formatPrintingLabel } from '../engine/tallyReconciler';
 import { formatTimestampMMSS } from '../media/evidenceCompositor';
 import { getMediaPipeline } from '../media/mediaPipeline';
 import { getAuthHeaders } from '../utils/authClient';
+import {
+  ChSegmentedControl,
+  ChSelect,
+  type ChSegmentOption,
+  type ChSelectOption,
+} from './ui/primitives';
 
 interface Step4PostCountReviewProps {
   sessionId: string;
@@ -52,15 +58,30 @@ type FilterOutcome =
   | 'Extra'
   | 'Matched';
 
+const REVIEW_FILTER_OPTIONS: ReadonlyArray<ChSegmentOption<FilterOutcome>> = [
+  { value: 'ALL', label: 'All' },
+  { value: 'DISCREPANCIES', label: 'Anomalies' },
+  { value: 'Unidentified', label: 'Unidentified' },
+  { value: 'Variant Mismatch', label: 'Mismatch' },
+  { value: 'Extra', label: 'Extra' },
+];
+
+const MANUAL_FINISH_OPTIONS: ReadonlyArray<ChSelectOption<CardFinish>> = [
+  { value: 'NON_FOIL', label: 'Non-Foil' },
+  { value: 'FOIL', label: 'Foil' },
+  { value: 'REVERSE_HOLO', label: 'Reverse Holo' },
+  { value: 'ANY', label: 'Any' },
+];
+
 function outcomeTextColor(outcome: ReconciledCardReveal['outcome']): string {
   switch (outcome) {
     case 'Matched':
-      return 'text-[#22C55E]';
+      return 'text-ch-emerald-text';
     case 'Variant Mismatch':
     case 'Unidentified':
-      return 'text-[#F5B82E]';
+      return 'text-ch-amber-text';
     case 'Extra':
-      return 'text-[#668EFF]';
+      return 'text-ch-accent-text';
   }
 }
 
@@ -213,13 +234,13 @@ export function Step4PostCountReview({
   return (
     <div className="space-y-4">
       {/* Compact Workspace Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-[#1C263E] pb-3.5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-ch-border pb-3.5">
         <div>
-          <p className="font-mono text-xs text-[#F5B82E] tabular-nums">04 / Post-Count Review</p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">
+          <p className="font-mono text-xs text-ch-amber-text tabular-nums">04 / Post-Count Review</p>
+          <h1 className="mt-0.5 text-xl font-bold text-ch-ink">
             Inspect Discrepancies &amp; Resolve Unidentified Cards
           </h1>
-          <p className="mt-0.5 max-w-[66ch] text-xs text-[#8E9DC0]">
+          <p className="mt-0.5 max-w-[66ch] text-xs text-ch-secondary">
             Select any card below to scrub ±1.0s for a clearer frame or assign it manually
             (permanently badged User-Annotated).
           </p>
@@ -228,7 +249,7 @@ export function Step4PostCountReview({
         <button
           type="button"
           onClick={onProceedToEvidenceBundle}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#4F7CFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#668EFF] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 rounded-lg bg-ch-accent px-4 py-2 text-xs font-semibold text-white hover:bg-ch-accent-hover transition-colors whitespace-nowrap shrink-0"
         >
           <span>Lock Review &amp; Build Evidence Bundle</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -236,21 +257,21 @@ export function Step4PostCountReview({
       </div>
 
       {/* Flush Horizontal Tally Summary Strip (Zero Card Boxes, Hairline Dividers Only) */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 divide-x divide-[#1C263E] border-b border-[#1C263E] pb-3.5">
+      <div className="grid grid-cols-3 sm:grid-cols-6 divide-x divide-ch-border border-b border-ch-border pb-3.5">
         {[
-          { label: 'Expected', val: tally.counts.expectedTotal, cls: 'text-white' },
-          { label: 'Revealed', val: tally.counts.revealed, cls: 'text-white' },
-          { label: 'Matched', val: tally.counts.matched, cls: 'text-[#22C55E]' },
-          { label: 'Missing', val: tally.counts.missingRemaining, cls: 'text-[#E85D4A]' },
-          { label: 'Variant Mismatch', val: tally.counts.variantMismatch, cls: 'text-[#F5B82E]' },
+          { label: 'Expected', val: tally.counts.expectedTotal, cls: 'text-ch-ink' },
+          { label: 'Revealed', val: tally.counts.revealed, cls: 'text-ch-ink' },
+          { label: 'Matched', val: tally.counts.matched, cls: 'text-ch-emerald-text' },
+          { label: 'Missing', val: tally.counts.missingRemaining, cls: 'text-ch-sac-text' },
+          { label: 'Variant Mismatch', val: tally.counts.variantMismatch, cls: 'text-ch-amber-text' },
           {
             label: 'Extra / Unid.',
             val: `${tally.counts.extra} / ${tally.counts.unidentified}`,
-            cls: 'text-[#668EFF]',
+            cls: 'text-ch-accent-text',
           },
         ].map((kpi, idx) => (
           <div key={kpi.label} className={idx === 0 ? 'pr-3' : 'px-3'}>
-            <p className="font-mono text-[11px] text-[#7E8FB4] truncate">{kpi.label}</p>
+            <p className="font-mono text-[11px] text-ch-muted truncate">{kpi.label}</p>
             <p className={`mt-0.5 font-mono text-xl font-bold tabular-nums ${kpi.cls}`}>
               {kpi.val}
             </p>
@@ -261,36 +282,19 @@ export function Step4PostCountReview({
       {/* True Master-Detail Desktop Split (Single Vertical Hairline, Zero Outer Card Boxes) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 items-start">
         {/* LEFT MASTER PANE: Revealed Card List & Missing Ledger */}
-        <section className="xl:col-span-5 xl:pr-8 xl:border-r xl:border-[#1C263E] space-y-4">
+        <section className="xl:col-span-5 xl:pr-8 xl:border-r xl:border-ch-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-white">Revealed Cards</h2>
-            <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[#1E2A45] bg-[#0B101E]/85 p-0.5 text-[11px]">
-              {(
-                [
-                  ['ALL', 'All'],
-                  ['DISCREPANCIES', 'Anomalies'],
-                  ['Unidentified', 'Unidentified'],
-                  ['Variant Mismatch', 'Mismatch'],
-                  ['Extra', 'Extra'],
-                ] as Array<[FilterOutcome, string]>
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setFilter(key)}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors whitespace-nowrap ${
-                    filter === key
-                      ? 'bg-[#4F7CFF] text-white'
-                      : 'text-[#8E9DC0] hover:text-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <h2 className="text-sm font-semibold text-ch-ink">Revealed Cards</h2>
+            <ChSegmentedControl<FilterOutcome>
+              ariaLabel="Filter revealed cards"
+              size="xs"
+              value={filter}
+              options={REVIEW_FILTER_OPTIONS}
+              onChange={setFilter}
+            />
           </div>
 
-          <div className="divide-y divide-[#162036] border-y border-[#1C263E] max-h-[460px] overflow-y-auto">
+          <div className="divide-y divide-ch-border-subtle border-y border-ch-border max-h-[460px] overflow-y-auto">
             {filteredReveals.map((rev) => {
               const isSelected = selectedReveal?.revealIndex === rev.revealIndex;
               return (
@@ -299,13 +303,13 @@ export function Step4PostCountReview({
                   type="button"
                   onClick={() => setSelectedRevealIdx(rev.revealIndex)}
                   className={`flex w-full items-center gap-3.5 px-2.5 py-3 text-left transition-colors ${
-                    isSelected ? 'bg-[#15203B]' : 'hover:bg-[#10182C]/70'
+                    isSelected ? 'bg-ch-accent/14' : 'hover:bg-ch-hover/70'
                   }`}
                 >
                   <img
                     src={rev.primaryCropJpegBase64}
                     alt={`Camera crop #${rev.revealIndex}`}
-                    className="h-14 w-11 shrink-0 rounded object-cover border border-[#1E2A45] bg-black"
+                    className="h-14 w-11 shrink-0 rounded object-cover border border-ch-border bg-black"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -316,18 +320,20 @@ export function Step4PostCountReview({
                       >
                         {rev.outcome}
                       </span>
-                      <span className="font-mono text-xs text-[#7E8FB4] tabular-nums">
+                      <span className="font-mono text-xs text-ch-muted tabular-nums">
                         [{formatTimestampMMSS(rev.timestampMs)}]
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-sm font-semibold text-white">
+                    <p className="mt-0.5 truncate text-sm font-semibold text-ch-ink">
                       {rev.detectedName || 'Unidentified Card'}
                     </p>
-                    <div className="mt-0.5 flex items-center gap-3 font-mono text-[11px] text-[#7E8FB4] tabular-nums">
+                    <div className="mt-0.5 flex items-center gap-3 font-mono text-[11px] text-ch-muted tabular-nums">
                       <span>#{rev.revealIndex}</span>
                       <span
                         className={
-                          rev.attribution === 'User-Annotated' ? 'text-[#F5B82E]' : 'text-[#8FB0FF]'
+                          rev.attribution === 'User-Annotated'
+                            ? 'text-ch-amber-text'
+                            : 'text-ch-accent-text'
                         }
                       >
                         {rev.attribution}
@@ -342,25 +348,25 @@ export function Step4PostCountReview({
 
           {/* Flush Remaining Missing Manifest Items */}
           <div className="space-y-2 pt-1">
-            <h3 className="font-mono text-xs font-semibold text-[#E85D4A] tabular-nums">
+            <h3 className="font-mono text-xs font-semibold text-ch-sac-text tabular-nums">
               Missing from Expected Manifest ({tally.counts.missingRemaining})
             </h3>
             {tally.missingItems.length === 0 ? (
-              <p className="text-xs text-[#22C55E]">Zero Missing cards remaining.</p>
+              <p className="text-xs text-ch-emerald-text">Zero Missing cards remaining.</p>
             ) : (
-              <div className="divide-y divide-[#162036] border-y border-[#1C263E]">
+              <div className="divide-y divide-ch-border-subtle border-y border-ch-border">
                 {tally.missingItems.map((m) => (
                   <div
                     key={m.manifestItemId}
                     className="flex items-center justify-between py-2 text-xs"
                   >
-                    <span className="font-medium text-white">
-                      <span className="mr-2 font-mono font-bold text-[#E85D4A] tabular-nums">
+                    <span className="font-medium text-ch-ink">
+                      <span className="mr-2 font-mono font-bold text-ch-sac-text tabular-nums">
                         {m.missingQty}x
                       </span>
                       {m.cardName}
                     </span>
-                    <span className="font-mono text-[11px] text-[#8E9DC0]">
+                    <span className="font-mono text-[11px] text-ch-secondary">
                       {formatPrintingLabel(m.setCode, m.collectorNumber, m.finish)}
                     </span>
                   </div>
@@ -373,39 +379,39 @@ export function Step4PostCountReview({
         {/* RIGHT DETAIL INSPECTOR: Open Crop & Resolution Workbench */}
         <section className="mt-8 xl:mt-0 xl:col-span-7 xl:pl-8 space-y-5">
           {!selectedReveal ? (
-            <p className="py-16 text-center text-sm text-[#8E9DC0]">
+            <p className="py-16 text-center text-sm text-ch-secondary">
               Select a revealed card on the left to inspect its camera crop.
             </p>
           ) : (
             <>
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1C263E] pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ch-border pb-4">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#8E9DC0] tabular-nums">
+                  <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs text-ch-secondary tabular-nums">
                     <span>Reveal #{selectedReveal.revealIndex}</span>
-                    <span aria-hidden="true" className="text-[#2E3D61]">/</span>
+                    <span aria-hidden="true" className="text-ch-border-strong">/</span>
                     <span>Frame {selectedReveal.frameNumber}</span>
-                    <span aria-hidden="true" className="text-[#2E3D61]">/</span>
+                    <span aria-hidden="true" className="text-ch-border-strong">/</span>
                     <span>[{formatTimestampMMSS(selectedReveal.timestampMs)}]</span>
                   </div>
-                  <h2 className="mt-1 text-xl font-bold text-white">
+                  <h2 className="mt-1 text-xl font-bold text-ch-ink">
                     {selectedReveal.detectedName || 'Unidentified Card'}
                   </h2>
                   <div className="mt-1 flex flex-wrap items-center gap-2.5 font-mono text-xs">
                     <span className={outcomeTextColor(selectedReveal.outcome)}>
                       {selectedReveal.outcome}
                     </span>
-                    <span aria-hidden="true" className="text-[#2E3D61]">/</span>
+                    <span aria-hidden="true" className="text-ch-border-strong">/</span>
                     <span
                       className={
                         selectedReveal.attribution === 'User-Annotated'
-                          ? 'font-semibold text-[#F5B82E]'
-                          : 'text-[#8FB0FF]'
+                          ? 'font-semibold text-ch-amber-text'
+                          : 'text-ch-accent-text'
                       }
                     >
                       {selectedReveal.attribution}
                     </span>
-                    <span aria-hidden="true" className="text-[#2E3D61]">/</span>
-                    <span className="text-[#8E9DC0]">
+                    <span aria-hidden="true" className="text-ch-border-strong">/</span>
+                    <span className="text-ch-secondary">
                       {formatPrintingLabel(
                         selectedReveal.detectedSetCode,
                         selectedReveal.detectedCollectorNumber,
@@ -416,7 +422,7 @@ export function Step4PostCountReview({
                 </div>
 
                 {selectedReveal.discrepancyDetail && (
-                  <p className="rounded-lg border border-[#F5B82E]/35 bg-[#F5B82E]/10 px-3 py-2 text-xs text-[#F5D07A] max-w-xs">
+                  <p className="rounded-lg border border-ch-amber/40 bg-ch-amber/12 px-3 py-2 text-xs text-ch-amber-text max-w-xs">
                     {selectedReveal.discrepancyDetail}
                   </p>
                 )}
@@ -425,7 +431,7 @@ export function Step4PostCountReview({
               <div className="grid grid-cols-1 gap-6 md:grid-cols-12 items-start">
                 {/* Buyer Camera Crop */}
                 <div className="md:col-span-5 space-y-2.5">
-                  <p className="font-mono text-[11px] text-[#7E8FB4]">
+                  <p className="font-mono text-[11px] text-ch-muted">
                     {altCropPreview
                       ? `Alternate frame (${offsetMs >= 0 ? '+' : ''}${offsetMs}ms)`
                       : 'Buyer camera crop'}
@@ -433,9 +439,9 @@ export function Step4PostCountReview({
                   <img
                     src={altCropPreview || selectedReveal.primaryCropJpegBase64}
                     alt={`Buyer camera crop for reveal ${selectedReveal.revealIndex}`}
-                    className="w-full aspect-[3/4] rounded-xl border border-[#1E2A45] object-cover bg-black shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+                    className="w-full aspect-[3/4] rounded-xl border border-ch-border object-cover bg-black shadow-[0_12px_28px_rgba(12,24,33,0.2)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
                   />
-                  <p className="text-xs leading-relaxed text-[#8E9DC0]">
+                  <p className="text-xs leading-relaxed text-ch-secondary">
                     {selectedReveal.reasoning}
                   </p>
                 </div>
@@ -445,11 +451,11 @@ export function Step4PostCountReview({
                   {/* ±1s Frame Scrubber */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                        <Sliders className="h-3.5 w-3.5 text-[#4F7CFF]" aria-hidden="true" />
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-ch-ink">
+                        <Sliders className="h-3.5 w-3.5 text-ch-accent-text" aria-hidden="true" />
                         <span>Scrub ±1.0s for Clearer Frame</span>
                       </span>
-                      <span className="font-mono text-xs text-[#F5B82E] tabular-nums">
+                      <span className="font-mono text-xs text-ch-amber-text tabular-nums">
                         {offsetMs >= 0 ? `+${offsetMs}ms` : `${offsetMs}ms`}
                       </span>
                     </div>
@@ -462,11 +468,11 @@ export function Step4PostCountReview({
                       step={100}
                       value={offsetMs}
                       onChange={(e) => handleScrubOffsetChange(Number(e.target.value))}
-                      className="w-full accent-[#4F7CFF]"
+                      className="w-full accent-ch-accent"
                     />
 
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-[#6F7FA3]">
+                      <span className="text-xs text-ch-muted">
                         {extractingAlt
                           ? 'Extracting local frame crop...'
                           : 'Pick a lower-glare frame locally before retrying'}
@@ -475,7 +481,7 @@ export function Step4PostCountReview({
                         type="button"
                         disabled={retryingAi || extractingAlt}
                         onClick={handleRetryAlternateFrameAi}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-3 py-1.5 text-xs font-semibold text-white hover:border-[#4F7CFF] disabled:opacity-50 transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 text-xs font-semibold text-ch-ink hover:border-ch-accent disabled:opacity-50 transition-colors whitespace-nowrap"
                       >
                         <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{retryingAi ? 'Retrying...' : 'Retry AI on Frame'}</span>
@@ -486,22 +492,22 @@ export function Step4PostCountReview({
                   {/* Manual Assignment Separated by Single Hairline */}
                   <form
                     onSubmit={handleSaveManualAnnotation}
-                    className="border-t border-[#1C263E] pt-5 space-y-3.5"
+                    className="border-t border-ch-border pt-5 space-y-3.5"
                   >
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                      <Edit3 className="h-3.5 w-3.5 text-[#F5B82E]" aria-hidden="true" />
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-ch-ink">
+                      <Edit3 className="h-3.5 w-3.5 text-ch-amber-text" aria-hidden="true" />
                       <span>Manual Assignment (Badged User-Annotated)</span>
                     </span>
 
                     {tally.missingItems.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className="text-[#6F7FA3]">Quick-fill Missing:</span>
+                        <span className="text-ch-muted">Quick-fill Missing:</span>
                         {tally.missingItems.map((m, idx) => (
                           <button
                             key={m.manifestItemId}
                             type="button"
                             onClick={() => handleQuickFillFromMissing(idx)}
-                            className="rounded border border-[#1E2A45] bg-[#0B101E]/80 px-2 py-0.5 font-mono text-[#8FB0FF] hover:border-[#4F7CFF] transition-colors"
+                            className="rounded border border-ch-border bg-ch-surface px-2 py-0.5 font-mono text-ch-accent-text hover:border-ch-accent transition-colors"
                           >
                             {m.cardName}
                           </button>
@@ -513,7 +519,7 @@ export function Step4PostCountReview({
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="manual-card-name"
-                          className="mb-1 block font-mono text-[11px] text-[#8E9DC0]"
+                          className="mb-1 block font-mono text-[11px] text-ch-secondary"
                         >
                           Card Name
                         </label>
@@ -523,14 +529,14 @@ export function Step4PostCountReview({
                           value={manualName}
                           onChange={(e) => setManualName(e.target.value)}
                           placeholder="e.g. Orcish Bowmasters"
-                          className="w-full rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-3 py-1.5 text-xs text-white focus:border-[#4F7CFF] focus:outline-none"
+                          className="w-full rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 text-xs text-ch-ink focus:border-ch-accent focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="manual-set-code"
-                          className="mb-1 block font-mono text-[11px] text-[#8E9DC0]"
+                          className="mb-1 block font-mono text-[11px] text-ch-secondary"
                         >
                           Set Code
                         </label>
@@ -540,14 +546,14 @@ export function Step4PostCountReview({
                           value={manualSet}
                           onChange={(e) => setManualSet(e.target.value)}
                           placeholder="e.g. LTR"
-                          className="w-full rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-3 py-1.5 font-mono uppercase text-xs text-white focus:border-[#4F7CFF] focus:outline-none"
+                          className="w-full rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 font-mono uppercase text-xs text-ch-ink focus:border-ch-accent focus:outline-none"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="manual-collector-num"
-                          className="mb-1 block font-mono text-[11px] text-[#8E9DC0]"
+                          className="mb-1 block font-mono text-[11px] text-ch-secondary"
                         >
                           Collector No.
                         </label>
@@ -557,34 +563,31 @@ export function Step4PostCountReview({
                           value={manualNum}
                           onChange={(e) => setManualNum(e.target.value)}
                           placeholder="e.g. 103"
-                          className="w-full rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-3 py-1.5 font-mono text-xs text-white focus:border-[#4F7CFF] focus:outline-none tabular-nums"
+                          className="w-full rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 font-mono text-xs text-ch-ink focus:border-ch-accent focus:outline-none tabular-nums"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="manual-finish"
-                          className="mb-1 block font-mono text-[11px] text-[#8E9DC0]"
+                          className="mb-1 block font-mono text-[11px] text-ch-secondary"
                         >
                           Finish
                         </label>
-                        <select
+                        <ChSelect<CardFinish>
                           id="manual-finish"
+                          ariaLabel="Finish"
                           value={manualFinish}
-                          onChange={(e) => setManualFinish(e.target.value as CardFinish)}
-                          className="w-full rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#4F7CFF] focus:outline-none"
-                        >
-                          <option value="NON_FOIL">Non-Foil</option>
-                          <option value="FOIL">Foil</option>
-                          <option value="REVERSE_HOLO">Reverse Holo</option>
-                          <option value="ANY">Any</option>
-                        </select>
+                          options={MANUAL_FINISH_OPTIONS}
+                          onChange={setManualFinish}
+                          className="w-full"
+                        />
                       </div>
 
                       <div>
                         <label
                           htmlFor="manual-note"
-                          className="mb-1 block font-mono text-[11px] text-[#8E9DC0]"
+                          className="mb-1 block font-mono text-[11px] text-ch-secondary"
                         >
                           Audit Note
                         </label>
@@ -594,19 +597,19 @@ export function Step4PostCountReview({
                           value={manualNote}
                           onChange={(e) => setManualNote(e.target.value)}
                           placeholder="Glare cleared at +200ms"
-                          className="w-full rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-3 py-1.5 text-xs text-white focus:border-[#4F7CFF] focus:outline-none"
+                          className="w-full rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 text-xs text-ch-ink focus:border-ch-accent focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <span className="flex items-center gap-1.5 text-[11px] text-[#F5B82E]">
+                      <span className="flex items-center gap-1.5 text-[11px] text-ch-amber-text">
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Permanently marked User-Annotated</span>
                       </span>
                       <button
                         type="submit"
-                        className="rounded-lg bg-[#F5B82E] px-3.5 py-1.5 text-xs font-bold text-[#0A0E19] hover:bg-[#FFC74D] transition-colors whitespace-nowrap"
+                        className="rounded-lg border border-ch-amber/50 bg-ch-amber/15 px-3.5 py-1.5 text-xs font-semibold text-ch-amber-text hover:bg-ch-amber/25 transition-colors whitespace-nowrap"
                       >
                         Assign as User-Annotated
                       </button>
@@ -614,13 +617,13 @@ export function Step4PostCountReview({
                   </form>
 
                   {overrideSavedMsg && (
-                    <p className="flex items-center gap-1.5 text-xs text-[#22C55E]">
+                    <p className="flex items-center gap-1.5 text-xs text-ch-emerald-text">
                       <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{overrideSavedMsg}</span>
                     </p>
                   )}
 
-                  {retryError && <p className="text-xs text-[#E85D4A]">{retryError}</p>}
+                  {retryError && <p className="text-xs text-ch-sac-text">{retryError}</p>}
                 </div>
               </div>
             </>

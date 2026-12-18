@@ -32,12 +32,12 @@ export function formatElapsedClock(ms: number): string {
 export function outcomeColorHex(outcome: ReconciledCardReveal['outcome']): string {
   switch (outcome) {
     case 'Matched':
-      return '#22c55e';
+      return '#22C55E';
     case 'Variant Mismatch':
     case 'Unidentified':
-      return '#f59e0b';
+      return '#F0B429';
     case 'Extra':
-      return '#3b82f6';
+      return '#3ED0E6';
   }
 }
 
@@ -122,7 +122,7 @@ export function draw1080pTelemetryFrame(
     ctx.fillStyle = '#0b1120';
     ctx.fillRect(0, 0, LEFT_W, H);
     ctx.fillStyle = '#64748b';
-    ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '600 26px "Geist Mono", monospace';
     ctx.fillText('Raw Video Frame Viewport (1344 × 1080)', 420, 540);
   }
 
@@ -143,7 +143,7 @@ export function draw1080pTelemetryFrame(
     ctx.lineWidth = 2;
     ctx.strokeRect(rx, ry, rw, rh);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 16px "JetBrains Mono", monospace';
+    ctx.font = '600 16px "Geist Mono", monospace';
     ctx.fillText('LABEL REGION BLURRED (POST-UNBOXING)', rx + 14, ry + rh / 2 + 6);
     ctx.restore();
   }
@@ -161,10 +161,10 @@ export function draw1080pTelemetryFrame(
     ctx.lineWidth = 2;
     ctx.strokeRect(sx, sy, sw, sh);
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 15px "Geist Mono", monospace';
     ctx.fillText('ORDER SOURCE REFERENCE', sx + 14, sy + 26);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.font = '500 13px "Geist Mono", monospace';
     ctx.fillText(
       `${frame.manifest.game}  |  ${frame.manifest.items.length} line items  |  ${frame.fullTally.counts.expectedTotal} cards`,
       sx + 14,
@@ -176,7 +176,7 @@ export function draw1080pTelemetryFrame(
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(sx + 14, sy + 60, sw - 28, sh - 74);
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '500 13px "JetBrains Mono", monospace';
+      ctx.font = '500 13px "Geist Mono", monospace';
       frame.manifest.items.slice(0, 4).forEach((item, idx) => {
         ctx.fillText(
           `${item.expectedQty}x ${item.cardName.slice(0, 22)}`,
@@ -212,15 +212,15 @@ export function draw1080pTelemetryFrame(
     ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
     ctx.fillRect(24, H - 54, 240, 32);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.font = '600 14px "Geist Mono", monospace';
     ctx.fillText('TRIAL VERIFICATION', 40, H - 33);
     ctx.restore();
   }
 
   // 3. Right 30%: High-Contrast Forensic Telemetry Panel (576x1080)
-  ctx.fillStyle = '#0D1322';
+  ctx.fillStyle = '#0A1319';
   ctx.fillRect(RIGHT_X, 0, RIGHT_W, H);
-  ctx.fillStyle = '#222D47';
+  ctx.fillStyle = '#1C2E3A';
   ctx.fillRect(RIGHT_X, 0, 2, H);
 
   const px = RIGHT_X + 28;
@@ -228,20 +228,20 @@ export function draw1080pTelemetryFrame(
   let y = 34;
 
   // Top Integrity Bar: Wordmark, Provenance, Phase, Frame Counter, Elapsed Timer
-  ctx.fillStyle = '#F8FAFC';
-  ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#ECF4F7';
+  ctx.font = '800 26px "Geist Mono", monospace';
   ctx.fillText('CROAG', px, y + 6);
   const croagW = ctx.measureText('CROAG').width;
-  ctx.fillStyle = '#F5B82E';
+  ctx.fillStyle = '#F0B429';
   ctx.fillText('HUNT', px + croagW, y + 6);
 
-  ctx.fillStyle = frame.provenance === 'Live-Captured' ? '#668EFF' : '#CBD5E1';
-  ctx.font = '600 14px "JetBrains Mono", monospace';
+  ctx.fillStyle = frame.provenance === 'Live-Captured' ? '#3ED0E6' : '#C4D7E0';
+  ctx.font = '600 14px "Geist Mono", monospace';
   ctx.fillText(frame.provenance.toUpperCase(), px + 198, y + 4);
 
   const phaseText = phase === 'SUMMARY' ? 'FINAL SUMMARY' : phase;
-  ctx.fillStyle = phase === 'UNBOXING' ? '#668EFF' : phase === 'COUNTING' ? '#22C55E' : '#F5B82E';
-  ctx.font = '700 14px "JetBrains Mono", monospace';
+  ctx.fillStyle = phase === 'UNBOXING' ? '#3ED0E6' : phase === 'COUNTING' ? '#22C55E' : '#F0B429';
+  ctx.font = '700 14px "Geist Mono", monospace';
   const phaseWidth = ctx.measureText(phaseText).width;
   ctx.fillText(phaseText, RIGHT_X + RIGHT_W - 28 - phaseWidth, y + 4);
 
@@ -253,18 +253,18 @@ export function draw1080pTelemetryFrame(
   // Unbroken Frame Counter & Elapsed Clock
   const frameNum = Math.max(1, Math.round((frame.currentTimeMs / 1000) * frame.fps));
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 13px "JetBrains Mono", monospace';
+  ctx.font = '600 13px "Geist Mono", monospace';
   ctx.fillText('FRAME', px, y);
   ctx.fillText('ELAPSED', px + 200, y);
   ctx.fillText('UNBOXING', px + 390, y);
 
   y += 28;
   ctx.fillStyle = '#f8fafc';
-  ctx.font = '700 24px "JetBrains Mono", monospace';
+  ctx.font = '700 24px "Geist Mono", monospace';
   ctx.fillText(`Frame ${String(frameNum).padStart(6, '0')}`, px, y);
   ctx.fillText(formatElapsedClock(frame.currentTimeMs), px + 200, y);
   ctx.fillStyle = frame.hasUnboxingPhase ? '#22c55e' : '#f59e0b';
-  ctx.font = '700 18px "JetBrains Mono", monospace';
+  ctx.font = '700 18px "Geist Mono", monospace';
   ctx.fillText(frame.hasUnboxingPhase ? 'INCLUDED' : 'COUNT-ONLY', px + 390, y - 2);
 
   y += 24;
@@ -274,7 +274,7 @@ export function draw1080pTelemetryFrame(
 
   // Active Card Spotlight (Buyer's own camera crop + magnified bottom-corner collector-number inset)
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 13px "JetBrains Mono", monospace';
+  ctx.font = '600 13px "Geist Mono", monospace';
   ctx.fillText('ACTIVE CARD SPOTLIGHT (BUYER CAMERA CROP)', px, y);
   y += 14;
 
@@ -317,7 +317,7 @@ export function draw1080pTelemetryFrame(
       ctx.lineWidth = 1;
       ctx.strokeRect(insetX, insetY, insetW, insetH);
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.font = '600 11px "Geist Mono", monospace';
       ctx.fillText('COLLECTOR CORNER ZOOM', insetX, insetY - 6);
     } else {
       ctx.fillStyle = '#1e293b';
@@ -327,7 +327,7 @@ export function draw1080pTelemetryFrame(
     // Metadata beside camera crop
     const tx = px + 194;
     ctx.fillStyle = outcomeColorHex(activeReveal.outcome);
-    ctx.font = '700 15px "JetBrains Mono", monospace';
+    ctx.font = '700 15px "Geist Mono", monospace';
     ctx.fillText(
       `#${activeReveal.revealIndex}  ${activeReveal.outcome.toUpperCase()}`,
       tx,
@@ -335,12 +335,12 @@ export function draw1080pTelemetryFrame(
     );
 
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 22px "Geist Mono", monospace';
     const displayName = activeReveal.detectedName || 'Unidentified Card';
     ctx.fillText(displayName.slice(0, 24), tx, y + 66);
 
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '500 15px "JetBrains Mono", monospace';
+    ctx.font = '500 15px "Geist Mono", monospace';
     ctx.fillText(
       formatPrintingLabel(
         activeReveal.detectedSetCode,
@@ -352,7 +352,7 @@ export function draw1080pTelemetryFrame(
     );
 
     ctx.fillStyle = activeReveal.attribution === 'AI-Verified' ? '#38bdf8' : '#f59e0b';
-    ctx.font = '700 14px "JetBrains Mono", monospace';
+    ctx.font = '700 14px "Geist Mono", monospace';
     ctx.fillText(
       `${activeReveal.attribution.toUpperCase()}  (${Math.round(activeReveal.confidence * 100)}%)`,
       tx,
@@ -360,28 +360,28 @@ export function draw1080pTelemetryFrame(
     );
 
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.font = '500 13px "Geist Mono", monospace';
     ctx.fillText(`@${formatTimestampMMSS(activeReveal.timestampMs)}`, tx, y + 148);
 
     // Bottom status banner inside spotlight
     ctx.fillStyle = '#090d16';
     ctx.fillRect(px + 1, y + spotH - 42, pw - 2, 41);
     ctx.fillStyle = outcomeColorHex(activeReveal.outcome);
-    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.font = '600 13px "Geist Mono", monospace';
     const bannerMsg =
       activeReveal.discrepancyDetail ||
       `Satisfies Expected Manifest (${activeReveal.detectedName ?? 'Pending'})`;
     ctx.fillText(bannerMsg.slice(0, 56), px + 14, y + spotH - 16);
   } else {
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '600 18px "Geist Mono", monospace';
     ctx.fillText(
       phase === 'UNBOXING' ? 'Unboxing Phase in Progress' : 'Count Phase Ready',
       px + 24,
       y + 126
     );
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '500 15px "DM Sans", sans-serif';
+    ctx.font = '500 15px "Instrument Sans", sans-serif';
     ctx.fillText(
       phase === 'UNBOXING'
         ? 'Capturing sealed mailer & shipping label locally.'
@@ -395,7 +395,7 @@ export function draw1080pTelemetryFrame(
 
   // Running Tally Grid (6 canonical metrics)
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 13px "JetBrains Mono", monospace';
+  ctx.font = '600 13px "Geist Mono", monospace';
   ctx.fillText(
     `RUNNING TALLY (EXPECTED: ${running.counts.expectedTotal})`,
     px,
@@ -404,12 +404,12 @@ export function draw1080pTelemetryFrame(
   y += 12;
 
   const stats: Array<{ label: string; value: number; color: string }> = [
-    { label: 'Revealed', value: running.counts.revealed, color: '#e2e8f0' },
-    { label: 'Matched', value: running.counts.matched, color: '#22c55e' },
-    { label: 'Missing', value: running.counts.missingRemaining, color: '#ef4444' },
-    { label: 'Mismatch', value: running.counts.variantMismatch, color: '#f59e0b' },
-    { label: 'Extra', value: running.counts.extra, color: '#3b82f6' },
-    { label: 'Unidentified', value: running.counts.unidentified, color: '#f59e0b' },
+    { label: 'Revealed', value: running.counts.revealed, color: '#ECF4F7' },
+    { label: 'Matched', value: running.counts.matched, color: '#22C55E' },
+    { label: 'Missing', value: running.counts.missingRemaining, color: '#E5563A' },
+    { label: 'Mismatch', value: running.counts.variantMismatch, color: '#F0B429' },
+    { label: 'Extra', value: running.counts.extra, color: '#3ED0E6' },
+    { label: 'Unidentified', value: running.counts.unidentified, color: '#F0B429' },
   ];
 
   const colW = Math.floor((pw - 16) / 3);
@@ -425,10 +425,10 @@ export function draw1080pTelemetryFrame(
     ctx.lineWidth = 1;
     ctx.strokeRect(cx, cy, colW, cellH);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 12px "DM Sans", sans-serif';
+    ctx.font = '600 12px "Instrument Sans", sans-serif';
     ctx.fillText(st.label, cx + 12, cy + 22);
     ctx.fillStyle = st.color;
-    ctx.font = '700 26px "JetBrains Mono", monospace';
+    ctx.font = '700 26px "Geist Mono", monospace';
     ctx.fillText(String(st.value), cx + 12, cy + 52);
   });
 
@@ -436,13 +436,13 @@ export function draw1080pTelemetryFrame(
 
   // Live Shrinking Missing List + Pinned Discrepancy Timestamps
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 13px "JetBrains Mono", monospace';
+  ctx.font = '600 13px "Geist Mono", monospace';
   ctx.fillText(`SHRINKING MISSING LIST (${running.counts.missingRemaining})`, px, y);
   y += 16;
 
   if (running.missingItems.length === 0) {
     ctx.fillStyle = '#22c55e';
-    ctx.font = '600 15px "DM Sans", sans-serif';
+    ctx.font = '600 15px "Instrument Sans", sans-serif';
     ctx.fillText('All Expected Manifest items accounted for.', px, y + 16);
     y += 32;
   } else {
@@ -450,13 +450,13 @@ export function draw1080pTelemetryFrame(
       ctx.fillStyle = '#141d31';
       ctx.fillRect(px, y, pw, 34);
       ctx.fillStyle = '#ef4444';
-      ctx.font = '700 14px "JetBrains Mono", monospace';
+      ctx.font = '700 14px "Geist Mono", monospace';
       ctx.fillText(`${m.missingQty}x`, px + 10, y + 22);
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 14px "DM Sans", sans-serif';
+      ctx.font = '600 14px "Instrument Sans", sans-serif';
       ctx.fillText(m.cardName.slice(0, 28), px + 44, y + 22);
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 12px "JetBrains Mono", monospace';
+      ctx.font = '500 12px "Geist Mono", monospace';
       const pr = formatPrintingLabel(m.setCode, m.collectorNumber, m.finish);
       const prW = ctx.measureText(pr).width;
       ctx.fillText(pr, px + pw - 10 - prW, y + 22);
@@ -472,13 +472,13 @@ export function draw1080pTelemetryFrame(
       r.outcome === 'Unidentified'
   );
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 13px "JetBrains Mono", monospace';
+  ctx.font = '600 13px "Geist Mono", monospace';
   ctx.fillText(`DISCREPANCY TIMESTAMPS (${anomalies.length})`, px, y);
   y += 16;
 
   if (anomalies.length === 0) {
     ctx.fillStyle = '#64748b';
-    ctx.font = '500 14px "DM Sans", sans-serif';
+    ctx.font = '500 14px "Instrument Sans", sans-serif';
     ctx.fillText('No discrepancies logged so far.', px, y + 14);
   } else {
     anomalies.slice(0, 4).forEach((a) => {
@@ -486,10 +486,10 @@ export function draw1080pTelemetryFrame(
       ctx.fillStyle = '#141d31';
       ctx.fillRect(px, y, pw, 38);
       ctx.fillStyle = outcomeColorHex(a.outcome);
-      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.font = '700 13px "Geist Mono", monospace';
       ctx.fillText(`[${formatTimestampMMSS(a.timestampMs)}]`, px + 10, y + 23);
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '600 13px "DM Sans", sans-serif';
+      ctx.font = '600 13px "Instrument Sans", sans-serif';
       ctx.fillText(
         `${a.outcome}: ${(a.detectedName ?? 'Unidentified').slice(0, 26)}`,
         px + 84,
@@ -528,7 +528,7 @@ function drawOuterCardPolygon(
   // Outer label strictly above top edge so card text is never covered
   const lx = pts[0].x;
   const ly = Math.max(26, pts[0].y - 10);
-  ctx.font = '700 15px "JetBrains Mono", monospace';
+  ctx.font = '700 15px "Geist Mono", monospace';
   const tw = ctx.measureText(label).width;
   ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
   ctx.fillRect(lx, ly - 22, tw + 16, 26);
@@ -554,28 +554,28 @@ export async function renderDiscrepancySummaryPng(params: {
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#0A0E19';
+  ctx.fillStyle = '#080E12';
   ctx.fillRect(0, 0, W, H);
 
   // Header
-  ctx.fillStyle = '#111728';
+  ctx.fillStyle = '#0D161C';
   ctx.fillRect(0, 0, W, 156);
-  ctx.fillStyle = '#222D47';
+  ctx.fillStyle = '#1C2E3A';
   ctx.fillRect(0, 155, W, 2);
 
-  ctx.fillStyle = '#F8FAFC';
-  ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = '#ECF4F7';
+  ctx.font = '800 38px "Geist Mono", monospace';
   ctx.fillText('CROAGHUNT — DISCREPANCY SUMMARY', 56, 68);
 
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '500 18px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#88A3B0';
+  ctx.font = '500 18px "Geist Mono", monospace';
   ctx.fillText(
     `Session ${params.certificate.payload.sessionId}   |   ${params.certificate.payload.provenance}   |   ${params.certificate.payload.certifiedAtUtc}`,
     56,
     108
   );
-  ctx.fillStyle = params.certificate.payload.hasUnboxingPhase ? '#22c55e' : '#f59e0b';
-  ctx.font = '600 16px "JetBrains Mono", monospace';
+  ctx.fillStyle = params.certificate.payload.hasUnboxingPhase ? '#22C55E' : '#F0B429';
+  ctx.font = '600 16px "Geist Mono", monospace';
   ctx.fillText(
     params.certificate.payload.hasUnboxingPhase
       ? 'UNBROKEN UNBOXING PHASE INCLUDED'
@@ -587,12 +587,12 @@ export async function renderDiscrepancySummaryPng(params: {
   // Summary KPI Row
   let y = 192;
   const kpis = [
-    { label: 'Expected', val: params.tally.counts.expectedTotal, color: '#f8fafc' },
-    { label: 'Matched', val: params.tally.counts.matched, color: '#22c55e' },
-    { label: 'Missing', val: params.tally.counts.missingRemaining, color: '#ef4444' },
-    { label: 'Variant Mismatch', val: params.tally.counts.variantMismatch, color: '#f59e0b' },
-    { label: 'Extra', val: params.tally.counts.extra, color: '#3b82f6' },
-    { label: 'Unidentified', val: params.tally.counts.unidentified, color: '#f59e0b' },
+    { label: 'Expected', val: params.tally.counts.expectedTotal, color: '#ECF4F7' },
+    { label: 'Matched', val: params.tally.counts.matched, color: '#22C55E' },
+    { label: 'Missing', val: params.tally.counts.missingRemaining, color: '#E5563A' },
+    { label: 'Variant Mismatch', val: params.tally.counts.variantMismatch, color: '#F0B429' },
+    { label: 'Extra', val: params.tally.counts.extra, color: '#3ED0E6' },
+    { label: 'Unidentified', val: params.tally.counts.unidentified, color: '#F0B429' },
   ];
   const kw = Math.floor((W - 112 - 5 * 16) / 6);
   kpis.forEach((k, i) => {
@@ -603,10 +603,10 @@ export async function renderDiscrepancySummaryPng(params: {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(kx, y, kw, 96);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 14px "DM Sans", sans-serif';
+    ctx.font = '600 14px "Instrument Sans", sans-serif';
     ctx.fillText(k.label, kx + 16, y + 32);
     ctx.fillStyle = k.color;
-    ctx.font = '700 36px "JetBrains Mono", monospace';
+    ctx.font = '700 36px "Geist Mono", monospace';
     ctx.fillText(String(k.val), kx + 16, y + 78);
   });
 
@@ -618,7 +618,7 @@ export async function renderDiscrepancySummaryPng(params: {
   const rightW = W - rightX - 56;
 
   ctx.fillStyle = '#f8fafc';
-  ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 22px "Geist Mono", monospace';
   ctx.fillText(`Missing Items (${params.tally.counts.missingRemaining})`, 56, y);
   ctx.fillText('Unboxing Phase Package Snapshot', rightX, y);
   y += 18;
@@ -631,11 +631,11 @@ export async function renderDiscrepancySummaryPng(params: {
 
   if (params.tally.missingItems.length === 0) {
     ctx.fillStyle = '#22c55e';
-    ctx.font = '600 18px "DM Sans", sans-serif';
+    ctx.font = '600 18px "Instrument Sans", sans-serif';
     ctx.fillText('No Missing cards on Expected Manifest.', 80, y + 54);
   } else {
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.font = '600 14px "Geist Mono", monospace';
     ctx.fillText('QTY', 76, y + 32);
     ctx.fillText('CARD NAME', 148, y + 32);
     ctx.fillText('ORDERED PRINTING', 560, y + 32);
@@ -645,13 +645,13 @@ export async function renderDiscrepancySummaryPng(params: {
     params.tally.missingItems.slice(0, 6).forEach((m, idx) => {
       const ry = y + 78 + idx * 36;
       ctx.fillStyle = '#ef4444';
-      ctx.font = '700 16px "JetBrains Mono", monospace';
+      ctx.font = '700 16px "Geist Mono", monospace';
       ctx.fillText(`${m.missingQty}x`, 76, ry);
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '600 16px "DM Sans", sans-serif';
+      ctx.font = '600 16px "Instrument Sans", sans-serif';
       ctx.fillText(m.cardName.slice(0, 34), 148, ry);
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '500 15px "JetBrains Mono", monospace';
+      ctx.font = '500 15px "Geist Mono", monospace';
       ctx.fillText(formatPrintingLabel(m.setCode, m.collectorNumber, m.finish), 560, ry);
     });
   }
@@ -668,12 +668,12 @@ export async function renderDiscrepancySummaryPng(params: {
       ctx.drawImage(img, rightX + 10, y + 10, rightW - 20, 260);
     } catch {
       ctx.fillStyle = '#64748b';
-      ctx.font = '500 15px "DM Sans", sans-serif';
+      ctx.font = '500 15px "Instrument Sans", sans-serif';
       ctx.fillText('Unboxing snapshot captured locally.', rightX + 24, y + 140);
     }
   } else {
     ctx.fillStyle = '#64748b';
-    ctx.font = '500 15px "DM Sans", sans-serif';
+    ctx.font = '500 15px "Instrument Sans", sans-serif';
     ctx.fillText('No Unboxing Phase frame recorded.', rightX + 24, y + 140);
   }
 
@@ -684,7 +684,7 @@ export async function renderDiscrepancySummaryPng(params: {
     (r) => r.outcome !== 'Matched'
   );
   ctx.fillStyle = '#f8fafc';
-  ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 22px "Geist Mono", monospace';
   ctx.fillText(
     `Variant Mismatch, Extra & Unidentified Camera Crops (${discrepancyReveals.length})`,
     56,
@@ -696,7 +696,7 @@ export async function renderDiscrepancySummaryPng(params: {
     ctx.fillStyle = '#111a2e';
     ctx.fillRect(56, y, W - 112, 120);
     ctx.fillStyle = '#22c55e';
-    ctx.font = '600 18px "DM Sans", sans-serif';
+    ctx.font = '600 18px "Instrument Sans", sans-serif';
     ctx.fillText('Zero Variant Mismatch, Extra, or Unidentified reveals in this Verification Session.', 82, y + 66);
     y += 156;
   } else {
@@ -722,18 +722,18 @@ export async function renderDiscrepancySummaryPng(params: {
       }
 
       ctx.fillStyle = outcomeColorHex(rev.outcome);
-      ctx.font = '700 15px "JetBrains Mono", monospace';
+      ctx.font = '700 15px "Geist Mono", monospace';
       ctx.fillText(
         `${rev.outcome.toUpperCase()}  [${formatTimestampMMSS(rev.timestampMs)}]`,
         cx + 18,
         y + 344
       );
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '700 20px "Geist Mono", monospace';
       ctx.fillText((rev.detectedName || 'Unidentified Card').slice(0, 28), cx + 18, y + 378);
 
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = '500 14px "JetBrains Mono", monospace';
+      ctx.font = '500 14px "Geist Mono", monospace';
       ctx.fillText(
         `${formatPrintingLabel(rev.detectedSetCode, rev.detectedCollectorNumber, rev.detectedFinish)}`,
         cx + 18,
@@ -747,7 +747,7 @@ export async function renderDiscrepancySummaryPng(params: {
       );
       if (rev.discrepancyDetail) {
         ctx.fillStyle = '#f59e0b';
-        ctx.font = '500 13px "DM Sans", sans-serif';
+        ctx.font = '500 13px "Instrument Sans", sans-serif';
         ctx.fillText(rev.discrepancyDetail.slice(0, 48), cx + 18, y + 474);
         if (rev.discrepancyDetail.length > 48) {
           ctx.fillText(rev.discrepancyDetail.slice(48, 96), cx + 18, y + 494);
@@ -766,11 +766,11 @@ export async function renderDiscrepancySummaryPng(params: {
   ctx.strokeRect(56, footerY, W - 112, 220);
 
   ctx.fillStyle = '#38bdf8';
-  ctx.font = '700 16px "JetBrains Mono", monospace';
+  ctx.font = '700 16px "Geist Mono", monospace';
   ctx.fillText('CRYPTOGRAPHIC VERIFICATION CERTIFICATE (Ed25519 + SHA-256)', 84, footerY + 38);
 
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 14px "JetBrains Mono", monospace';
+  ctx.font = '600 14px "Geist Mono", monospace';
   ctx.fillText(`Raw Video SHA-256:    ${params.certificate.payload.rawVideoSha256}`, 84, footerY + 76);
   ctx.fillText(`Order Source SHA-256: ${params.certificate.payload.orderSourceSha256}`, 84, footerY + 106);
   ctx.fillText(`Signer Fingerprint:   ${params.certificate.publicKeyFingerprint}`, 84, footerY + 136);
@@ -780,7 +780,7 @@ export async function renderDiscrepancySummaryPng(params: {
     footerY + 166
   );
   ctx.fillStyle = '#CBD5E1';
-  ctx.font = '500 14px "DM Sans", sans-serif';
+  ctx.font = '500 14px "Instrument Sans", sans-serif';
   ctx.fillText(
     'Verify independently with zero video upload by dropping raw video + verification-certificate.json into Croaghunt Verify.',
     84,

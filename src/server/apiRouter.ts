@@ -34,6 +34,7 @@ export interface ApiRouterDependencies {
   signer: SigningService;
   saasAuth?: SaasAuthStore;
   polarWebhookSecret?: string;
+  billingCheckoutBaseUrl?: string;
   requireWebhookSecret?: boolean;
   rateLimitMaxRequests?: number;
   rateLimitWindowMs?: number;
@@ -262,6 +263,90 @@ export function createApiRouter(deps: ApiRouterDependencies): express.Router {
       revoked,
       devices: deps.credits.listDevices(),
       account: deps.credits.getState(),
+    });
+  });
+
+  /**
+   * POST /api/billing/checkout
+   * Initiates a Polar.sh / Croaghunt SaaS billing checkout session for a validated product tier.
+   * - When CROAGHUNT_SAAS_BILLING_URL or POLAR_CHECKOUT_URL is configured, returns a validated HTTPS
+   *   redirect URL so Polar.sh fulfills entitlements asynchronously via POST /api/webhooks/polar.
+   * - In production (requireWebhookSecret=true), fails closed (503) if no external checkout URL is set.
+   * - In local non-production development when unconfigured, fulfills preview credits cleanly.
+   */
+  router.post('/billing/checkout', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const { productId } = req.body as {
+      productId?: PolarProductSpec['productId'];
+    };
+
+    if (!productId || !(productId in POLAR_PRODUCTS)) {
+      res.status(400).json({ error: 'Unknown Polar productId.' });
+      return;
+    }
+
+    const rawCheckoutBase = (
+      deps.billingCheckoutBaseUrl ??
+      process.env.CROAGHUNT_SAAS_BILLING_URL ??
+      process.env.POLAR_CHECKOUT_URL ??
+      ''
+    ).trim();
+    const isProd = deps.requireWebhookSecret ?? process.env.NODE_ENV === 'production';
+
+    if (rawCheckoutBase.length > 0) {
+      let targetUrl: URL;
+      try {
+        targetUrl = new URL(rawCheckoutBase);
+      } catch {
+        res.status(500).json({ error: 'Configured billing checkout URL is invalid.' });
+        return;
+      }
+
+      const isLocalHttp =
+        targetUrl.protocol === 'http:' &&
+        (targetUrl.hostname === 'localhost' || targetUrl.hostname === '127.0.0.1');
+      if (targetUrl.protocol !== 'https:' && !isLocalHttp) {
+        res.status(500).json({
+          error: 'Configured billing checkout URL must use HTTPS.',
+        });
+        return;
+      }
+
+      const verified = saasAuth.verifyAuthorizationHeader(req.header('authorization'));
+      const email = verified?.accountEmail ?? deps.credits.getState().accountEmail;
+      targetUrl.searchParams.set('product', productId);
+      targetUrl.searchParams.set('email', email);
+      targetUrl.searchParams.set('source', 'croaghunt-desktop');
+
+      res.json({
+        ok: true,
+        mode: 'redirect',
+        productId,
+        checkoutUrl: targetUrl.toString(),
+      });
+      return;
+    }
+
+    if (isProd) {
+      res.status(503).json({
+        error:
+          'Polar checkout URL (CROAGHUNT_SAAS_BILLING_URL or POLAR_CHECKOUT_URL) must be configured in production.',
+      });
+      return;
+    }
+
+    const previewOrderId = `pol_local_${crypto.randomBytes(6).toString('hex')}`;
+    const fulfillment = deps.credits.fulfillPolarPurchase({
+      productId,
+      orderId: previewOrderId,
+    });
+
+    res.json({
+      ok: true,
+      mode: 'local_preview',
+      orderId: previewOrderId,
+      credited: fulfillment.credited,
+      account: fulfillment.state,
     });
   });
 

@@ -23,6 +23,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Verify zero .env files, private keys, context PDFs, or internal basis docs are tracked in Git
         run: |
@@ -41,7 +42,7 @@ jobs:
           fi
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run repository guardrails, TypeScript typecheck & contract tests
         run: npm run check

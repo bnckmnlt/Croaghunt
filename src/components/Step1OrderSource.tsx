@@ -26,6 +26,23 @@ import {
   SAMPLE_ORDER_RAW_TEXT,
 } from '../media/demoFixtureGenerator';
 import { getAuthHeaders } from '../utils/authClient';
+import {
+  ChSegmentedControl,
+  ChSelect,
+  type ChSelectOption,
+} from './ui/primitives';
+
+const MANIFEST_FINISH_OPTIONS: ReadonlyArray<ChSelectOption<CardFinish>> = [
+  { value: 'ANY', label: 'Any Finish' },
+  { value: 'NON_FOIL', label: 'Non-Foil' },
+  { value: 'FOIL', label: 'Foil' },
+  { value: 'REVERSE_HOLO', label: 'Reverse Holo' },
+];
+
+const GAME_CATALOG_OPTIONS = [
+  { value: 'MTG' as const, label: 'Magic: The Gathering' },
+  { value: 'POKEMON' as const, label: 'Pokémon TCG' },
+];
 
 interface Step1OrderSourceProps {
   defaultGame: CardGame;
@@ -443,60 +460,52 @@ export function Step1OrderSource({
   return (
     <div className="space-y-4">
       {/* Compact Single-Line Native Workspace Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-[#1C263E] pb-3.5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-ch-border pb-3.5">
         <div>
-          <p className="font-mono text-xs text-[#F5B82E] tabular-nums">01 / Order Source</p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">
+          <p className="font-mono text-xs text-ch-amber-text tabular-nums">01 / Order Source</p>
+          <h1 className="mt-0.5 text-xl font-bold text-ch-ink">
             Order Source &amp; Expected Manifest
           </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#8E9DC0]">
-            <span className={orderSources.length > 0 || rawText.trim() ? 'text-[#22C55E]' : 'text-[#C6D1EA]'}>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ch-secondary">
+            <span
+              className={
+                orderSources.length > 0 || rawText.trim()
+                  ? 'font-medium text-ch-emerald-text'
+                  : 'text-ch-body'
+              }
+            >
               1. Add or load sample order
             </span>
-            <span aria-hidden="true" className="text-[#2E3D61]">/</span>
+            <span aria-hidden="true" className="text-ch-muted">/</span>
             <span>2. Redact personal address</span>
-            <span aria-hidden="true" className="text-[#2E3D61]">/</span>
-            <span className={manifest && manifest.items.length > 0 ? 'text-[#F5B82E] font-medium' : ''}>
+            <span aria-hidden="true" className="text-ch-muted">/</span>
+            <span
+              className={
+                manifest && manifest.items.length > 0 ? 'text-ch-amber-text font-medium' : ''
+              }
+            >
               3. Lock Expected Manifest
             </span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          {/* Clean Segmented Game Switch */}
-          <div
-            role="group"
-            aria-label="Card game catalog"
-            className="flex items-center gap-0.5 rounded-lg border border-[#1E2A45] bg-[#0B101E]/85 p-1"
-          >
-            {(
-              [
-                ['MTG', 'Magic: The Gathering'],
-                ['POKEMON', 'Pokémon TCG'],
-              ] as const
-            ).map(([code, label]) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => {
-                  setGameHint(code);
-                  if (manifest) onManifestChange({ ...manifest, game: code });
-                }}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                  activeGame === code
-                    ? 'bg-[#1A2644] text-white'
-                    : 'text-[#8E9DC0] hover:text-white'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {/* Clean Segmented Game Switch (@ui-sdk/react/segmented-control) */}
+          <ChSegmentedControl<CardGame>
+            ariaLabel="Card game catalog"
+            variant="surface"
+            value={activeGame}
+            options={GAME_CATALOG_OPTIONS}
+            onChange={(code) => {
+              setGameHint(code);
+              if (manifest) onManifestChange({ ...manifest, game: code });
+            }}
+          />
 
           <button
             type="button"
             onClick={handleLoadSample}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5B82E]/40 bg-[#F5B82E]/10 px-3 py-1.5 text-xs font-semibold text-[#F5B82E] hover:bg-[#F5B82E]/18 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-ch-amber/40 bg-ch-amber/12 px-3 py-1.5 text-xs font-semibold text-ch-amber-text hover:bg-ch-amber/20 transition-colors whitespace-nowrap shrink-0"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Load Sample Order &amp; Demo Stack</span>
@@ -507,42 +516,33 @@ export function Step1OrderSource({
       {/* De-Containerized Two-Pane Desktop Split (Single Vertical Hairline, Zero Outer Card Boxes) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 items-start">
         {/* LEFT PANE: Progressive Order Source Intake */}
-        <section className="xl:col-span-5 xl:pr-8 xl:border-r xl:border-[#1C263E] space-y-4">
-          {/* Progressive Disclosure Segmented Switch — prevents showing dropzone + brush + textarea all at once */}
+        <section className="xl:col-span-5 xl:pr-8 xl:border-r xl:border-ch-border space-y-4">
+          {/* Progressive Disclosure Segmented Switch (@ui-sdk/react/segmented-control) */}
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1 rounded-lg border border-[#1E2A45] bg-[#0B101E]/85 p-1">
-              <button
-                type="button"
-                onClick={() => setIntakeMode('files')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  intakeMode === 'files'
-                    ? 'bg-[#4F7CFF] text-white'
-                    : 'text-[#8E9DC0] hover:text-white'
-                }`}
-              >
-                <FileImage className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  Screenshots / PDF{orderSources.length > 0 ? ` (${orderSources.length})` : ''}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIntakeMode('text')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  intakeMode === 'text'
-                    ? 'bg-[#4F7CFF] text-white'
-                    : 'text-[#8E9DC0] hover:text-white'
-                }`}
-              >
-                <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Paste Text / CSV{rawText.trim() ? ' (Ready)' : ''}</span>
-              </button>
-            </div>
+            <ChSegmentedControl<IntakeMode>
+              ariaLabel="Order Source intake mode"
+              value={intakeMode}
+              onChange={setIntakeMode}
+              options={[
+                {
+                  value: 'files',
+                  label: `Screenshots / PDF${
+                    orderSources.length > 0 ? ` (${orderSources.length})` : ''
+                  }`,
+                  icon: <FileImage className="h-3.5 w-3.5" aria-hidden="true" />,
+                },
+                {
+                  value: 'text',
+                  label: `Paste Text / CSV${rawText.trim() ? ' (Ready)' : ''}`,
+                  icon: <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />,
+                },
+              ]}
+            />
 
             {intakeMode === 'files' && orderSources.length > 0 && (
               <label
                 htmlFor="order-source-add-more"
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#8FB0FF] hover:text-white transition-colors whitespace-nowrap"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-ch-accent-text hover:text-ch-ink transition-colors whitespace-nowrap"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Page</span>
@@ -564,13 +564,13 @@ export function Step1OrderSource({
               {orderSources.length === 0 ? (
                 <label
                   htmlFor="order-source-upload"
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#273657] bg-[#0B101E]/55 px-5 py-10 text-center hover:border-[#4F7CFF] hover:bg-[#0D1426]/75 transition-colors"
+                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ch-border-strong bg-ch-surface/75 px-5 py-10 text-center hover:border-ch-accent hover:bg-ch-hover/65 transition-colors"
                 >
-                  <Upload className="h-5 w-5 text-[#668EFF]" aria-hidden="true" />
-                  <p className="mt-2.5 text-sm font-semibold text-white">
+                  <Upload className="h-5 w-5 text-ch-accent-text" aria-hidden="true" />
+                  <p className="mt-2.5 text-sm font-semibold text-ch-ink">
                     Drop order screenshots or a packing slip PDF
                   </p>
-                  <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#7E8FB4]">
+                  <p className="mt-1 max-w-xs text-xs leading-relaxed text-ch-secondary">
                     Scrolling screenshots deduplicate automatically, and you can brush over your
                     street address before parsing.
                   </p>
@@ -596,8 +596,8 @@ export function Step1OrderSource({
                           onClick={() => setSelectedAssetId(src.id)}
                           className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono transition-colors ${
                             selectedAsset?.id === src.id
-                              ? 'border-[#4F7CFF] bg-[#4F7CFF]/15 text-white'
-                              : 'border-[#1E2A45] bg-[#0B101E]/70 text-[#8E9DC0] hover:text-white'
+                              ? 'border-ch-accent bg-ch-accent/15 text-ch-ink'
+                              : 'border-ch-border bg-ch-surface text-ch-secondary hover:text-ch-ink'
                           }`}
                         >
                           <FileText className="h-3 w-3" aria-hidden="true" />
@@ -612,10 +612,10 @@ export function Step1OrderSource({
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 text-xs">
-                          <Paintbrush className="h-3.5 w-3.5 text-[#F5B82E]" aria-hidden="true" />
-                          <span className="font-medium text-white">Privacy Masking Brush</span>
+                          <Paintbrush className="h-3.5 w-3.5 text-ch-amber-text" aria-hidden="true" />
+                          <span className="font-medium text-ch-ink">Privacy Masking Brush</span>
                           {selectedAsset.maskStrokeCount > 0 && (
-                            <span className="font-mono text-[11px] text-[#22C55E] tabular-nums">
+                            <span className="font-mono text-[11px] text-ch-emerald-text tabular-nums">
                               ({selectedAsset.maskStrokeCount} masked)
                             </span>
                           )}
@@ -633,12 +633,12 @@ export function Step1OrderSource({
                             value={brushSize}
                             onChange={(e) => setBrushSize(Number(e.target.value))}
                             title={`Brush size: ${brushSize}px`}
-                            className="w-16 accent-[#4F7CFF]"
+                            className="w-16 accent-ch-accent"
                           />
                           <button
                             type="button"
                             onClick={handleQuickMaskAddressBar}
-                            className="rounded-md border border-[#1E2A45] bg-[#0B101E] px-2.5 py-1 text-xs font-medium text-[#E6ECF8] hover:border-[#F5B82E] hover:text-white transition-colors whitespace-nowrap"
+                            className="rounded-md border border-ch-border bg-ch-surface px-2.5 py-1 text-xs font-medium text-ch-ink hover:border-ch-amber hover:bg-ch-hover transition-colors whitespace-nowrap"
                           >
                             Quick Redact Address
                           </button>
@@ -646,7 +646,7 @@ export function Step1OrderSource({
                             type="button"
                             onClick={handleUndoMask}
                             aria-label="Undo last mask stroke"
-                            className="rounded-md border border-[#1E2A45] bg-[#0B101E] p-1.5 text-[#8E9DC0] hover:text-white transition-colors"
+                            className="rounded-md border border-ch-border bg-ch-surface p-1.5 text-ch-secondary hover:text-ch-ink transition-colors"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
                           </button>
@@ -654,14 +654,14 @@ export function Step1OrderSource({
                             type="button"
                             onClick={handleClearMasks}
                             aria-label="Clear all privacy masks"
-                            className="rounded-md border border-[#1E2A45] bg-[#0B101E] p-1.5 text-[#8E9DC0] hover:text-white transition-colors"
+                            className="rounded-md border border-ch-border bg-ch-surface p-1.5 text-ch-secondary hover:text-ch-ink transition-colors"
                           >
                             <Eraser className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
 
-                      <div className="overflow-hidden rounded-xl border border-[#1E2A45] bg-black shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
+                      <div className="overflow-hidden rounded-xl border border-ch-border bg-black shadow-[0_10px_28px_rgba(11,25,32,0.14)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
                         <canvas
                           ref={canvasRef}
                           data-testid="privacy-mask-canvas"
@@ -674,8 +674,8 @@ export function Step1OrderSource({
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-[#1E2A45] bg-[#0B101E]/70 px-4 py-8 text-center text-xs text-[#9BA8C7]">
-                      Loaded document: <span className="font-mono text-white">{selectedAsset?.name}</span>
+                    <div className="rounded-xl border border-ch-border bg-ch-surface px-4 py-8 text-center text-xs text-ch-secondary">
+                      Loaded document: <span className="font-mono text-ch-ink">{selectedAsset?.name}</span>
                     </div>
                   )}
                 </>
@@ -685,7 +685,7 @@ export function Step1OrderSource({
             <div className="space-y-2">
               <label
                 htmlFor="order-source-text"
-                className="block text-xs font-medium text-[#9BA8C7]"
+                className="block text-xs font-medium text-ch-secondary"
               >
                 Paste order confirmation lines, P2P trade list, or CSV
               </label>
@@ -698,26 +698,26 @@ export function Step1OrderSource({
                   onRawTextChange(e.target.value);
                 }}
                 placeholder="e.g.&#10;2x Lightning Bolt 2X2 #117 Non-Foil&#10;1x Sheoldred, the Apocalypse DMU #107 Foil&#10;Orcish Bowmasters LTR #103 Non-Foil"
-                className="w-full rounded-xl border border-[#1E2A45] bg-[#0B101E]/80 p-3.5 font-mono text-xs leading-relaxed text-white placeholder:text-[#4F5E80] focus:border-[#4F7CFF] focus:outline-none"
+                className="w-full rounded-xl border border-ch-border bg-ch-surface p-3.5 font-mono text-xs leading-relaxed text-ch-ink placeholder:text-ch-muted focus:border-ch-accent focus:outline-none"
               />
             </div>
           )}
 
           {parseError && (
-            <p className="rounded-lg border border-[#E85D4A]/40 bg-[#E85D4A]/10 px-3.5 py-2.5 text-xs text-[#F5A89E]">
+            <p className="rounded-lg border border-ch-sac/40 bg-ch-sac/10 px-3.5 py-2.5 text-xs text-ch-sac-text">
               {parseError}
             </p>
           )}
 
           <div className="flex items-center justify-between gap-3 pt-1">
-            <p className="text-xs text-[#6F7FA3]">
+            <p className="text-xs text-ch-muted">
               Stateless OCR — redacted files are never stored.
             </p>
             <button
               type="button"
               disabled={parsing || (orderSources.length === 0 && rawText.trim().length === 0)}
               onClick={handleParseWithGemini}
-              className="rounded-lg border border-[#2A3A5E] bg-[#141E36] px-4 py-2 text-xs font-semibold text-white hover:border-[#4F7CFF] hover:bg-[#1A2747] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+              className="rounded-lg border border-ch-border bg-ch-surface px-4 py-2 text-xs font-semibold text-ch-ink hover:border-ch-accent hover:bg-ch-hover disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
             >
               {parsing ? 'Reading Order Source...' : 'Parse Order Source'}
             </button>
@@ -728,15 +728,15 @@ export function Step1OrderSource({
         <section className="mt-8 xl:mt-0 xl:col-span-7 xl:pl-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="text-base font-semibold text-white">Expected Manifest</h2>
-              <div className="flex items-center gap-2 font-mono text-xs text-[#8E9DC0] tabular-nums">
+              <h2 className="text-base font-semibold text-ch-ink">Expected Manifest</h2>
+              <div className="flex items-center gap-2 font-mono text-xs text-ch-secondary tabular-nums">
                 <span>{manifest ? manifest.items.length : 0} line items</span>
-                <span aria-hidden="true" className="text-[#2E3D61]">/</span>
-                <span className="text-[#C6D1EA]">{totalExpectedCards} expected cards</span>
+                <span aria-hidden="true" className="text-ch-muted">/</span>
+                <span className="text-ch-body">{totalExpectedCards} expected cards</span>
                 {manifest && manifest.deduplicatedRowCount > 0 && (
                   <>
-                    <span aria-hidden="true" className="text-[#2E3D61]">/</span>
-                    <span className="text-[#668EFF]">
+                    <span aria-hidden="true" className="text-ch-muted">/</span>
+                    <span className="text-ch-accent-text">
                       {manifest.deduplicatedRowCount} duplicate merged
                     </span>
                   </>
@@ -747,7 +747,7 @@ export function Step1OrderSource({
             <button
               type="button"
               onClick={addBlankManifestRow}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2A45] bg-[#0B101E]/80 px-3 py-1.5 text-xs font-medium text-[#E6ECF8] hover:border-[#4F7CFF] hover:text-white transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 text-xs font-medium text-ch-ink hover:border-ch-accent hover:bg-ch-hover transition-colors whitespace-nowrap"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Row</span>
@@ -755,24 +755,24 @@ export function Step1OrderSource({
           </div>
 
           {parseModelNote && (
-            <p className="text-xs text-[#8FB0FF]">{parseModelNote}</p>
+            <p className="text-xs text-ch-accent-text">{parseModelNote}</p>
           )}
 
           {!manifest || manifest.items.length === 0 ? (
-            <div className="border-y border-[#1C263E] py-10 text-center">
-              <p className="text-sm font-medium text-[#C6D1EA]">
+            <div className="border-y border-ch-border py-10 text-center">
+              <p className="text-sm font-medium text-ch-body">
                 Expected Manifest is empty
               </p>
-              <p className="mt-1 max-w-md mx-auto text-xs leading-relaxed text-[#6F7FA3]">
+              <p className="mt-1 max-w-md mx-auto text-xs leading-relaxed text-ch-secondary">
                 Parse an Order Source from the left pane, add rows manually, or load the sample
                 order above to preview a complete dispute audit.
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto border-y border-[#1C263E]">
+            <div className="overflow-x-auto border-y border-ch-border">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#1C263E] font-mono text-[11px] text-[#7E8FB4]">
+                  <tr className="border-b border-ch-border font-mono text-[11px] text-ch-secondary">
                     <th className="py-2 pr-2 font-medium w-16">Qty</th>
                     <th className="py-2 px-2 font-medium">Card Name</th>
                     <th className="py-2 px-2 font-medium w-20">Set</th>
@@ -781,14 +781,14 @@ export function Step1OrderSource({
                     <th className="py-2 pl-1 text-right font-medium w-8"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#162036]">
+                <tbody className="divide-y divide-ch-border-subtle">
                   {manifest.items.map((item) => (
                     <tr
                       key={item.id}
                       className={`group transition-colors ${
                         item.qtyWasImplicit
-                          ? 'bg-[#F5B82E]/[0.06] hover:bg-[#F5B82E]/[0.1]'
-                          : 'hover:bg-[#11192E]/65'
+                          ? 'bg-ch-amber/[0.08] hover:bg-ch-amber/[0.14]'
+                          : 'hover:bg-ch-hover/70'
                       }`}
                     >
                       <td className="py-2 pr-2 align-top">
@@ -806,12 +806,12 @@ export function Step1OrderSource({
                           }
                           className={`w-12 rounded px-2 py-1 font-mono tabular-nums text-xs transition-colors focus:outline-none ${
                             item.qtyWasImplicit
-                              ? 'border border-[#F5B82E]/70 bg-[#F5B82E]/12 text-[#F5B82E] font-semibold'
-                              : 'border border-transparent bg-transparent text-white hover:border-[#243252] focus:border-[#4F7CFF] focus:bg-[#0B101E]'
+                              ? 'border border-ch-amber/60 bg-ch-amber/12 text-ch-amber-text font-semibold'
+                              : 'border border-transparent bg-transparent text-ch-ink hover:border-ch-border focus:border-ch-accent focus:bg-ch-surface'
                           }`}
                         />
                         {item.qtyWasImplicit && (
-                          <span className="mt-0.5 flex items-center gap-1 pl-1 font-mono text-[10px] text-[#F5B82E] whitespace-nowrap">
+                          <span className="mt-0.5 flex items-center gap-1 pl-1 font-mono text-[10px] text-ch-amber-text whitespace-nowrap">
                             <AlertTriangle className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                             <span>qty=1?</span>
                           </span>
@@ -827,10 +827,10 @@ export function Step1OrderSource({
                             updateManifestItem(item.id, { cardName: e.target.value })
                           }
                           placeholder="Enter card name..."
-                          className="w-full min-w-[140px] rounded border border-transparent bg-transparent px-2 py-1 text-xs font-medium text-white placeholder:text-[#4F5E80] hover:border-[#243252] focus:border-[#4F7CFF] focus:bg-[#0B101E] focus:outline-none transition-colors"
+                          className="w-full min-w-[140px] rounded border border-transparent bg-transparent px-2 py-1 text-xs font-medium text-ch-ink placeholder:text-ch-muted hover:border-ch-border focus:border-ch-accent focus:bg-ch-surface focus:outline-none transition-colors"
                         />
                         {!item.setCode && (
-                          <span className="block pl-2 font-mono text-[10px] text-[#668EFF]">
+                          <span className="block pl-2 font-mono text-[10px] text-ch-accent-text">
                             Wildcard printing
                           </span>
                         )}
@@ -847,7 +847,7 @@ export function Step1OrderSource({
                             })
                           }
                           placeholder="ANY"
-                          className="w-16 rounded border border-transparent bg-transparent px-2 py-1 font-mono uppercase text-xs text-[#C6D1EA] placeholder:text-[#4F5E80] hover:border-[#243252] focus:border-[#4F7CFF] focus:bg-[#0B101E] focus:text-white focus:outline-none transition-colors"
+                          className="w-16 rounded border border-transparent bg-transparent px-2 py-1 font-mono uppercase text-xs text-ch-body placeholder:text-ch-muted hover:border-ch-border focus:border-ch-accent focus:bg-ch-surface focus:text-ch-ink focus:outline-none transition-colors"
                         />
                       </td>
 
@@ -862,26 +862,22 @@ export function Step1OrderSource({
                             })
                           }
                           placeholder="ANY"
-                          className="w-14 rounded border border-transparent bg-transparent px-2 py-1 font-mono text-xs text-[#C6D1EA] placeholder:text-[#4F5E80] hover:border-[#243252] focus:border-[#4F7CFF] focus:bg-[#0B101E] focus:text-white focus:outline-none transition-colors tabular-nums"
+                          className="w-14 rounded border border-transparent bg-transparent px-2 py-1 font-mono text-xs text-ch-body placeholder:text-ch-muted hover:border-ch-border focus:border-ch-accent focus:bg-ch-surface focus:text-ch-ink focus:outline-none transition-colors tabular-nums"
                         />
                       </td>
 
                       <td className="py-2 px-2 align-top">
-                        <select
-                          aria-label={`Finish for ${item.cardName || 'card'}`}
+                        <ChSelect<CardFinish>
+                          ariaLabel={`Finish for ${item.cardName || 'card'}`}
+                          variant="ghost"
+                          size="sm"
                           value={item.finish}
-                          onChange={(e) =>
-                            updateManifestItem(item.id, {
-                              finish: e.target.value as CardFinish,
-                            })
+                          options={MANIFEST_FINISH_OPTIONS}
+                          onChange={(finish) =>
+                            updateManifestItem(item.id, { finish })
                           }
-                          className="w-28 rounded border border-transparent bg-transparent px-1.5 py-1 font-mono text-xs text-[#C6D1EA] hover:border-[#243252] focus:border-[#4F7CFF] focus:bg-[#0B101E] focus:text-white focus:outline-none transition-colors"
-                        >
-                          <option value="ANY" className="bg-[#0B101E]">Any Finish</option>
-                          <option value="NON_FOIL" className="bg-[#0B101E]">Non-Foil</option>
-                          <option value="FOIL" className="bg-[#0B101E]">Foil</option>
-                          <option value="REVERSE_HOLO" className="bg-[#0B101E]">Reverse Holo</option>
-                        </select>
+                          className="w-32"
+                        />
                       </td>
 
                       <td className="py-2 pl-1 text-right align-top">
@@ -889,7 +885,7 @@ export function Step1OrderSource({
                           type="button"
                           onClick={() => removeManifestItem(item.id)}
                           aria-label={`Remove ${item.cardName || 'row'}`}
-                          className="rounded p-1 text-[#5E6E91] opacity-70 group-hover:opacity-100 hover:bg-[#18223C] hover:text-[#E85D4A] transition-all"
+                          className="rounded p-1 text-ch-muted opacity-75 group-hover:opacity-100 hover:bg-ch-sac/10 hover:text-ch-sac-text transition-all"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -903,15 +899,15 @@ export function Step1OrderSource({
 
           {/* Clean Footer with One Dominant Focal CTA */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <p className="text-xs text-[#7E8FB4]">
+            <p className="text-xs text-ch-secondary">
               Click any cell to edit printings; amber rows had omitted quantities defaulted to{' '}
-              <span className="font-mono text-[#F5B82E]">1</span>.
+              <span className="font-mono font-semibold text-ch-amber-text">1</span>.
             </p>
             <button
               type="button"
               disabled={!manifest || manifest.items.length === 0}
               onClick={handleLockManifest}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#4F7CFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#668EFF] disabled:opacity-35 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-ch-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ch-accent-hover disabled:opacity-35 transition-colors whitespace-nowrap shrink-0"
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
               <span>Lock Expected Manifest</span>

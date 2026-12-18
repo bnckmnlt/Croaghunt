@@ -297,15 +297,15 @@ export function Step2VideoInput({
   return (
     <div className="space-y-4">
       {/* Compact Single-Row Native Workspace Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-[#1C263E] pb-3.5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-ch-border pb-3.5">
         <div>
-          <p className="font-mono text-xs text-[#F5B82E] tabular-nums">
+          <p className="font-mono text-xs text-ch-amber-text tabular-nums">
             02 / Card Stack Video ({peelSensitivity} peel tracking)
           </p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">
+          <h1 className="mt-0.5 text-xl font-bold text-ch-ink">
             Import or Record Your Card Stack
           </h1>
-          <p className="mt-0.5 max-w-[66ch] text-xs text-[#8E9DC0]">
+          <p className="mt-0.5 max-w-[66ch] text-xs text-ch-secondary">
             Mark where the Unboxing Phase ends and the Count Phase begins. Everything before that
             mark and all audio stay strictly on this computer.
           </p>
@@ -313,7 +313,7 @@ export function Step2VideoInput({
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {/* Mode Segmented Control */}
-          <div className="flex items-center gap-1 rounded-lg border border-[#1E2A45] bg-[#0B101E]/85 p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-ch-border bg-ch-well p-1">
             <button
               type="button"
               onClick={() => {
@@ -322,8 +322,8 @@ export function Step2VideoInput({
               }}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 inputMode === 'import'
-                  ? 'bg-[#4F7CFF] text-white'
-                  : 'text-[#8E9DC0] hover:text-white'
+                  ? 'bg-ch-accent text-white'
+                  : 'text-ch-secondary hover:text-ch-ink'
               }`}
             >
               <Film className="h-3.5 w-3.5" aria-hidden="true" />
@@ -334,8 +334,8 @@ export function Step2VideoInput({
               onClick={() => setInputMode('live')}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 inputMode === 'live'
-                  ? 'bg-[#4F7CFF] text-white'
-                  : 'text-[#8E9DC0] hover:text-white'
+                  ? 'bg-ch-accent text-white'
+                  : 'text-ch-secondary hover:text-ch-ink'
               }`}
             >
               <Camera className="h-3.5 w-3.5" aria-hidden="true" />
@@ -347,7 +347,7 @@ export function Step2VideoInput({
             type="button"
             disabled={generatingDemo}
             onClick={handleGenerateDemoStackVideo}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#F5B82E]/40 bg-[#F5B82E]/10 px-3.5 py-2 text-xs font-semibold text-[#F5B82E] hover:bg-[#F5B82E]/18 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-ch-amber/40 bg-ch-amber/12 px-3.5 py-2 text-xs font-semibold text-ch-amber-text hover:bg-ch-amber/20 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
           >
             <Video className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -363,10 +363,10 @@ export function Step2VideoInput({
 
       {/* Quiet Unboxed Inline Holding Tip */}
       {showHoldingGuidePref && (
-        <div className="flex items-center gap-2.5 text-xs text-[#8E9DC0]">
-          <Hand className="h-3.5 w-3.5 shrink-0 text-[#F5B82E]" aria-hidden="true" />
+        <div className="flex items-center gap-2.5 text-xs text-ch-secondary">
+          <Hand className="h-3.5 w-3.5 shrink-0 text-ch-amber-text" aria-hidden="true" />
           <p>
-            <span className="font-medium text-[#C6D1EA]">Holding tip:</span> Grip the Card Stack by
+            <span className="font-medium text-ch-ink">Holding tip:</span> Grip the Card Stack by
             the mid-sides so bottom collector numbers stay uncovered, slide multi-card sleeves out
             on camera, and peel at ~1 card per second.
           </p>
@@ -376,10 +376,10 @@ export function Step2VideoInput({
       {/* Open Two-Pane Desktop Split Separated by Single Vertical Hairline */}
       <div className="grid grid-cols-1 xl:grid-cols-12 items-start">
         {/* LEFT PANE: Media Stage & Phase Boundary */}
-        <section className="xl:col-span-7 xl:pr-8 xl:border-r xl:border-[#1C263E] space-y-4">
+        <section className="xl:col-span-7 xl:pr-8 xl:border-r xl:border-ch-border space-y-4">
           {inputMode === 'live' ? (
             <div className="space-y-4">
-              <div className="relative aspect-video overflow-hidden rounded-xl border border-[#1E2A45] bg-black shadow-[0_14px_36px_rgba(0,0,0,0.45)]">
+              <div className="relative aspect-video overflow-hidden rounded-xl border border-ch-border bg-black shadow-[0_12px_32px_rgba(11,25,32,0.16)] dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)]">
                 <video
                   ref={liveVideoRef}
                   muted
@@ -387,16 +387,16 @@ export function Step2VideoInput({
                   className="h-full w-full object-contain"
                 />
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-[76%] aspect-[5/7] rounded border-2 border-dashed border-[#4F7CFF]/70" />
+                  <div className="h-[76%] aspect-[5/7] rounded border-2 border-dashed border-[#3ED0E6]/75" />
                 </div>
 
                 {showHoldingGuide && (
-                  <div className="absolute inset-x-4 bottom-4 rounded-lg border border-[#F5B82E]/50 bg-[#080C16]/92 p-3.5 text-xs text-white backdrop-blur">
-                    <div className="flex items-center justify-between font-mono text-[#F5B82E]">
+                  <div className="absolute inset-x-4 bottom-4 rounded-lg border border-[#F0B429]/50 bg-[#080E12]/92 p-3.5 text-xs text-white backdrop-blur">
+                    <div className="flex items-center justify-between font-mono text-[#F0B429]">
                       <span>5-Second Count Phase Guide</span>
                       <span className="tabular-nums">{guideCountdown}s</span>
                     </div>
-                    <p className="mt-1 text-[#C6D1EA]">
+                    <p className="mt-1 text-[#C4D7E0]">
                       Hold Card Stack by mid-sides, keep bottom collector numbers visible, and slide
                       out multi-card penny sleeves on camera.
                     </p>
@@ -404,12 +404,12 @@ export function Step2VideoInput({
                 )}
 
                 {isRecording && (
-                  <div className="absolute top-3 left-3 flex items-center gap-3 rounded bg-[#080C16]/90 px-3 py-1.5 font-mono text-xs text-white tabular-nums border border-[#1E2A45]">
-                    <span className="font-bold text-[#E85D4A]">REC</span>
-                    <span className="border-l border-[#1E2A45] pl-3">
+                  <div className="absolute top-3 left-3 flex items-center gap-3 rounded bg-[#080E12]/90 px-3 py-1.5 font-mono text-xs text-white tabular-nums border border-[#1C2E3A]">
+                    <span className="font-bold text-[#E5563A]">REC</span>
+                    <span className="border-l border-[#1C2E3A] pl-3">
                       {livePhase === 'UNBOXING' ? 'Unboxing Phase' : 'Count Phase'}
                     </span>
-                    <span className="border-l border-[#1E2A45] pl-3 text-[#8FB0FF]">
+                    <span className="border-l border-[#1C2E3A] pl-3 text-[#3ED0E6]">
                       {formatTimestampMMSS(liveElapsedMs)}
                     </span>
                   </div>
@@ -417,7 +417,7 @@ export function Step2VideoInput({
               </div>
 
               {cameraError && (
-                <p className="rounded-lg border border-[#F5B82E]/40 bg-[#F5B82E]/10 px-3.5 py-2.5 text-xs text-[#F5B82E]">
+                <p className="rounded-lg border border-ch-amber/40 bg-ch-amber/12 px-3.5 py-2.5 text-xs text-ch-amber-text">
                   {cameraError}
                 </p>
               )}
@@ -427,7 +427,7 @@ export function Step2VideoInput({
                   <button
                     type="button"
                     onClick={handleStartLiveCamera}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#4F7CFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#668EFF] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 rounded-lg bg-ch-accent px-4 py-2 text-xs font-semibold text-white hover:bg-ch-accent-hover transition-colors whitespace-nowrap"
                   >
                     <Camera className="h-4 w-4" aria-hidden="true" />
                     <span>Enable Camera Preview</span>
@@ -438,7 +438,7 @@ export function Step2VideoInput({
                   <button
                     type="button"
                     onClick={handleBeginRecording}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#E85D4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#F06D5B] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 rounded-lg bg-ch-sac px-4 py-2 text-xs font-semibold text-white hover:bg-ch-sac-hover transition-colors whitespace-nowrap"
                   >
                     <span>Start Recording (Unboxing Phase)</span>
                   </button>
@@ -448,7 +448,7 @@ export function Step2VideoInput({
                   <button
                     type="button"
                     onClick={handleMarkLiveCountPhase}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#22C55E] px-4 py-2 text-xs font-semibold text-[#0A0E19] hover:bg-[#38D672] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 rounded-lg bg-ch-emerald px-4 py-2 text-xs font-semibold text-white hover:bg-ch-emerald-hover transition-colors whitespace-nowrap"
                   >
                     <Flag className="h-4 w-4" aria-hidden="true" />
                     <span>Unboxing Phase → Count Phase</span>
@@ -459,7 +459,7 @@ export function Step2VideoInput({
                   <button
                     type="button"
                     onClick={handleStopRecording}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#1E2A45] bg-[#141E36] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B2847] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 rounded-lg border border-ch-border bg-ch-surface px-4 py-2 text-xs font-semibold text-ch-ink hover:bg-ch-hover transition-colors whitespace-nowrap"
                   >
                     <Square className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Finish Recording</span>
@@ -472,13 +472,13 @@ export function Step2VideoInput({
               {!videoUrl ? (
                 <label
                   htmlFor="video-file-input"
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#273657] bg-[#0B101E]/55 px-6 py-11 text-center hover:border-[#4F7CFF] hover:bg-[#0D1426]/75 transition-colors"
+                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ch-border-strong bg-ch-surface/75 px-6 py-11 text-center hover:border-ch-accent hover:bg-ch-hover/65 transition-colors"
                 >
-                  <Upload className="h-6 w-6 text-[#668EFF]" aria-hidden="true" />
-                  <p className="mt-2.5 text-sm font-semibold text-white">
+                  <Upload className="h-6 w-6 text-ch-accent-text" aria-hidden="true" />
+                  <p className="mt-2.5 text-sm font-semibold text-ch-ink">
                     Drop or select an Imported-Video (.mp4, .mov, .webm)
                   </p>
-                  <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#7E8FB4]">
+                  <p className="mt-1 max-w-sm text-xs leading-relaxed text-ch-secondary">
                     Next: load your video (or click &ldquo;Generate Demo Card Stack Video&rdquo;
                     above), verify the Count Phase start marker, then run local peel extraction.
                   </p>
@@ -494,17 +494,17 @@ export function Step2VideoInput({
               ) : (
                 <>
                   {/* Quiet Unboxed Video Metadata Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#8E9DC0]">
-                    <span className="truncate max-w-md text-white">{videoFilename}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ch-secondary">
+                    <span className="truncate max-w-md text-ch-ink">{videoFilename}</span>
                     <div className="flex items-center gap-2.5 tabular-nums">
-                      <span className="text-[#8FB0FF]">{provenance}</span>
-                      <span aria-hidden="true" className="text-[#2E3D61]">/</span>
+                      <span className="text-ch-accent-text">{provenance}</span>
+                      <span aria-hidden="true" className="text-ch-muted">/</span>
                       <span>{formatTimestampMMSS(videoDurationMs)}</span>
                     </div>
                   </div>
 
                   {/* Direct Media Theater */}
-                  <div className="relative aspect-video overflow-hidden rounded-xl border border-[#1E2A45] bg-black shadow-[0_14px_36px_rgba(0,0,0,0.45)]">
+                  <div className="relative aspect-video overflow-hidden rounded-xl border border-ch-border bg-black shadow-[0_12px_32px_rgba(11,25,32,0.16)] dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)]">
                     <video
                       ref={previewVideoRef}
                       src={videoUrl}
@@ -531,7 +531,7 @@ export function Step2VideoInput({
                         <polygon
                           points={livePolygon.corners.map((c) => `${c.x},${c.y}`).join(' ')}
                           fill="none"
-                          stroke="#F5B82E"
+                          stroke="#F0B429"
                           strokeWidth="0.006"
                         />
                       </svg>
@@ -539,15 +539,15 @@ export function Step2VideoInput({
                   </div>
 
                   {/* Flush Phase Boundary Strip (Hairlines Only, Zero Nested Card Box) */}
-                  <div className="border-y border-[#1C263E] py-3.5 space-y-2.5">
+                  <div className="border-y border-ch-border py-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="count-phase-slider"
-                        className="text-xs font-medium text-white"
+                        className="text-xs font-medium text-ch-ink"
                       >
                         Unboxing Phase → Count Phase Boundary
                       </label>
-                      <span className="font-mono text-xs tabular-nums text-[#F5B82E]">
+                      <span className="font-mono text-xs font-semibold tabular-nums text-ch-amber-text">
                         Count starts at {(countPhaseStartMs / 1000).toFixed(2)}s
                       </span>
                     </div>
@@ -563,7 +563,7 @@ export function Step2VideoInput({
                         const ms = Number(e.target.value);
                         onPhaseConfigChange(ms, ms >= 300);
                       }}
-                      className="w-full accent-[#4F7CFF]"
+                      className="w-full accent-ch-accent"
                     />
 
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -572,7 +572,7 @@ export function Step2VideoInput({
                         onClick={() =>
                           onPhaseConfigChange(currentTimeMs, currentTimeMs >= 300)
                         }
-                        className="rounded-md border border-[#1E2A45] bg-[#0B101E]/80 px-2.5 py-1 text-[#C6D1EA] hover:border-[#4F7CFF] hover:text-white transition-colors whitespace-nowrap"
+                        className="rounded-md border border-ch-border bg-ch-surface px-2.5 py-1 text-ch-body hover:border-ch-accent hover:text-ch-ink transition-colors whitespace-nowrap"
                       >
                         Set Start to Playhead ({(currentTimeMs / 1000).toFixed(1)}s)
                       </button>
@@ -580,16 +580,16 @@ export function Step2VideoInput({
                       <button
                         type="button"
                         onClick={handleMarkCurrentTimestamp}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2A45] bg-[#0B101E]/80 px-2.5 py-1 text-[#C6D1EA] hover:border-[#22C55E] hover:text-white transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-ch-border bg-ch-surface px-2.5 py-1 text-ch-body hover:border-ch-emerald hover:text-ch-ink transition-colors whitespace-nowrap"
                       >
-                        <PlusCircle className="h-3.5 w-3.5 text-[#22C55E]" aria-hidden="true" />
+                        <PlusCircle className="h-3.5 w-3.5 text-ch-emerald-text" aria-hidden="true" />
                         <span>Mark Card Reveal</span>
                       </button>
                     </div>
 
                     {manualMarksMs.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs text-[#C6D1EA]">
-                        <span className="text-[#6F7FA3]">Manual marks:</span>
+                      <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs text-ch-body">
+                        <span className="text-ch-muted">Manual marks:</span>
                         {manualMarksMs.map((ms) => (
                           <button
                             key={ms}
@@ -597,7 +597,7 @@ export function Step2VideoInput({
                             onClick={() =>
                               setManualMarksMs((prev) => prev.filter((x) => x !== ms))
                             }
-                            className="rounded border border-[#1E2A45] bg-[#0B101E] px-2 py-0.5 hover:border-[#E85D4A] tabular-nums"
+                            className="rounded border border-ch-border bg-ch-surface px-2 py-0.5 hover:border-ch-sac tabular-nums"
                             title="Click to remove mark"
                           >
                             {(ms / 1000).toFixed(2)}s ×
@@ -608,8 +608,8 @@ export function Step2VideoInput({
                   </div>
 
                   {!hasUnboxingPhase && (
-                    <p className="flex items-center gap-2 text-xs text-[#F5D07A]">
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#F5B82E]" aria-hidden="true" />
+                    <p className="flex items-center gap-2 text-xs text-ch-amber-text">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         Count-only clip — unbroken sealed-package unboxings carry stronger dispute
                         weight.
@@ -620,7 +620,7 @@ export function Step2VideoInput({
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <label
                       htmlFor="replace-video-input"
-                      className="cursor-pointer text-xs font-medium text-[#8E9DC0] hover:text-white underline underline-offset-4"
+                      className="cursor-pointer text-xs font-medium text-ch-secondary hover:text-ch-ink underline underline-offset-4"
                     >
                       Replace video file
                       <input
@@ -636,7 +636,7 @@ export function Step2VideoInput({
                       type="button"
                       disabled={extracting}
                       onClick={handleRunPeelExtraction}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#4F7CFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#668EFF] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-2 rounded-lg bg-ch-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ch-accent-hover disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
                     >
                       <Cpu className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -650,7 +650,7 @@ export function Step2VideoInput({
               )}
 
               {extractError && (
-                <p className="rounded-lg border border-[#E85D4A]/40 bg-[#E85D4A]/10 px-3.5 py-2.5 text-xs text-[#F5A89E]">
+                <p className="rounded-lg border border-ch-sac/40 bg-ch-sac/10 px-3.5 py-2.5 text-xs text-ch-sac-text">
                   {extractError}
                 </p>
               )}
@@ -660,26 +660,26 @@ export function Step2VideoInput({
 
         {/* RIGHT PANE: Open Contact-Sheet Gallery of Extracted Count Phase Crops */}
         <section className="mt-8 xl:mt-0 xl:col-span-5 xl:pl-8 space-y-4">
-          <div className="flex items-baseline justify-between gap-3 border-b border-[#1C263E] pb-3">
-            <h2 className="text-base font-semibold text-white">
+          <div className="flex items-baseline justify-between gap-3 border-b border-ch-border pb-3">
+            <h2 className="text-base font-semibold text-ch-ink">
               Extracted Count Phase Reveals
             </h2>
-            <span className="font-mono text-xs text-[#8E9DC0] tabular-nums">
+            <span className="font-mono text-xs text-ch-secondary tabular-nums">
               {extractedReveals.length} crops
             </span>
           </div>
 
           {rawVideoSha256 && (
-            <div className="border-b border-[#1C263E] pb-3 font-mono text-[11px]">
-              <span className="text-[#7E8FB4]">Local Raw Video SHA-256: </span>
-              <span className="break-all text-[#22C55E] tabular-nums">{rawVideoSha256}</span>
+            <div className="border-b border-ch-border pb-3 font-mono text-[11px]">
+              <span className="text-ch-secondary">Local Raw Video SHA-256: </span>
+              <span className="break-all text-ch-emerald-text tabular-nums">{rawVideoSha256}</span>
             </div>
           )}
 
           {extractedReveals.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-sm font-medium text-[#C6D1EA]">No card reveals extracted yet</p>
-              <p className="mt-1 text-xs text-[#6F7FA3]">
+              <p className="text-sm font-medium text-ch-body">No card reveals extracted yet</p>
+              <p className="mt-1 text-xs text-ch-secondary">
                 Load or generate a Card Stack video on the left and run local peel extraction.
               </p>
             </div>
@@ -691,33 +691,33 @@ export function Step2VideoInput({
                     <img
                       src={rev.primaryCropJpegBase64}
                       alt={`Extracted camera crop for reveal ${rev.revealIndex}`}
-                      className="w-full aspect-[3/4] rounded-lg border border-[#1E2A45] object-cover bg-[#0B101E]"
+                      className="w-full aspect-[3/4] rounded-lg border border-ch-border object-cover bg-ch-well"
                     />
                     <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-                      <span className="font-semibold text-white">#{rev.revealIndex}</span>
-                      <span className="text-[#8E9DC0]">
+                      <span className="font-semibold text-ch-ink">#{rev.revealIndex}</span>
+                      <span className="text-ch-secondary">
                         {formatTimestampMMSS(rev.timestampMs)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between font-mono text-[10px] text-[#6F7FA3] tabular-nums">
+                    <div className="flex items-center justify-between font-mono text-[10px] text-ch-muted tabular-nums">
                       <span>Glare {(rev.glareScore * 100).toFixed(0)}%</span>
                       {rev.secondaryGlareCropJpegBase64 && (
-                        <span className="text-[#F5B82E]">+2nd angle</span>
+                        <span className="text-ch-amber-text">+2nd angle</span>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-[#1C263E] pt-4">
-                <p className="flex items-center gap-1.5 text-xs text-[#22C55E]">
+              <div className="flex items-center justify-between gap-3 border-t border-ch-border pt-4">
+                <p className="flex items-center gap-1.5 text-xs text-ch-emerald-text">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="tabular-nums">{extractedReveals.length} crops ready</span>
                 </p>
                 <button
                   type="button"
                   onClick={onProceedToIdentification}
-                  className="rounded-lg bg-[#4F7CFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#668EFF] transition-colors whitespace-nowrap shrink-0"
+                  className="rounded-lg bg-ch-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ch-accent-hover transition-colors whitespace-nowrap shrink-0"
                 >
                   Continue to Card Verification
                 </button>

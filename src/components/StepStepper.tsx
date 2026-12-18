@@ -56,7 +56,7 @@ export function StepStepper({
   return (
     <nav
       aria-label="Verification Session Steps"
-      className="border-b border-[#1D2740] bg-[#0B101D] desktop-chrome"
+      className="border-b border-ch-border bg-ch-surface desktop-chrome"
     >
       <ol className="flex items-center overflow-x-auto px-4">
         {SESSION_STEPS.map(({ step, label }, idx) => {
@@ -66,7 +66,7 @@ export function StepStepper({
           return (
             <li key={step} className="flex items-center shrink-0">
               {idx > 0 && (
-                <span aria-hidden="true" className="mx-1 text-xs text-[#38476B] select-none">
+                <span aria-hidden="true" className="mx-1 text-xs text-ch-muted select-none">
                   /
                 </span>
               )}
@@ -78,19 +78,19 @@ export function StepStepper({
                 onClick={() => isReachable && onSelectStep(step)}
                 className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   isCurrent
-                    ? 'bg-[#161F35] text-white'
+                    ? 'bg-ch-elevated text-ch-ink'
                     : isReachable
-                      ? 'text-[#C6D1EA] hover:bg-[#111728] hover:text-white'
-                      : 'text-[#556384] cursor-not-allowed'
+                      ? 'text-ch-body hover:bg-ch-hover hover:text-ch-ink'
+                      : 'text-ch-muted/60 cursor-not-allowed'
                 }`}
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px] font-semibold tabular-nums ${
                     isCurrent
-                      ? 'bg-[#4F7CFF] text-white'
+                      ? 'bg-ch-accent text-white'
                       : isComplete
-                        ? 'border border-[#22C55E]/40 bg-[#22C55E]/15 text-[#22C55E]'
-                        : 'border border-[#263352] text-[#6F7FA3]'
+                        ? 'border border-ch-emerald/40 bg-ch-emerald/15 text-ch-emerald-text'
+                        : 'border border-ch-border text-ch-muted'
                   }`}
                 >
                   {isComplete ? <Check className="h-3 w-3" /> : step}

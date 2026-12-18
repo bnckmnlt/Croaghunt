@@ -27,6 +27,7 @@ import {
 } from '../media/evidenceCompositor';
 import { getMediaPipeline } from '../media/mediaPipeline';
 import { getAuthHeaders } from '../utils/authClient';
+import { ChSwitch } from './ui/primitives';
 
 interface Step5EvidenceBundleProps {
   defaultPrivacyBlurAndMute: boolean;
@@ -47,6 +48,9 @@ interface Step5EvidenceBundleProps {
   certificate: VerificationCertificate | null;
   onCertificateSigned: (cert: VerificationCertificate) => void;
   onJumpToVerifyTab: () => void;
+  onBundleExported?: (files: EvidenceBundleFiles) => Promise<void> | void;
+  isFinalized?: boolean;
+  onViewFinalizationSummary?: () => void;
 }
 
 function triggerBlobDownload(blob: Blob, filename: string) {
@@ -79,6 +83,9 @@ export function Step5EvidenceBundle({
   certificate,
   onCertificateSigned,
   onJumpToVerifyTab,
+  onBundleExported,
+  isFinalized = false,
+  onViewFinalizationSummary,
 }: Step5EvidenceBundleProps) {
   const [privacyBlurAndMute, setPrivacyBlurAndMute] = useState(defaultPrivacyBlurAndMute);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -339,6 +346,11 @@ export function Step5EvidenceBundle({
         (pct) => setExportPct(pct)
       );
       setBundleFiles(files);
+      if (onBundleExported) {
+        setExportPct(96);
+        await onBundleExported(files);
+      }
+      setExportPct(100);
     } catch (err) {
       setSignError(err instanceof Error ? err.message : 'Evidence Bundle render failed.');
     } finally {
@@ -358,31 +370,45 @@ export function Step5EvidenceBundle({
   return (
     <div className="space-y-4">
       {/* Compact Workspace Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-[#1C263E] pb-3.5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-ch-border pb-3.5">
         <div>
-          <p className="font-mono text-xs text-[#F5B82E] tabular-nums">05 / Evidence Bundle</p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">
+          <p className="font-mono text-xs text-ch-amber-text tabular-nums">05 / Evidence Bundle</p>
+          <h1 className="mt-0.5 text-xl font-bold text-ch-ink">
             1080p Evidence Player &amp; Signed Dispute Proof
           </h1>
-          <p className="mt-0.5 max-w-[66ch] text-xs text-[#8E9DC0]">
+          <p className="mt-0.5 max-w-[66ch] text-xs text-ch-secondary">
             Preview your unobscured 70/30 annotated video and export all four local dispute files
             with an Ed25519 Verification Certificate.
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={exporting || !certificate || !videoBlob}
-          onClick={handleRenderEvidenceBundle}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#4F7CFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#668EFF] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          <span>
-            {exporting
-              ? `Rendering Evidence Bundle (${exportPct}%)...`
-              : 'Generate Local Evidence Bundle (4 Files)'}
-          </span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {isFinalized && onViewFinalizationSummary && (
+            <button
+              type="button"
+              onClick={onViewFinalizationSummary}
+              className="inline-flex items-center gap-2 rounded-lg border border-ch-emerald/45 bg-ch-emerald/12 px-3.5 py-2 text-xs font-semibold text-ch-emerald-text hover:bg-ch-emerald/20 transition-colors whitespace-nowrap shrink-0"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span>View Finalization Summary</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={exporting || !certificate || !videoBlob}
+            onClick={handleRenderEvidenceBundle}
+            className="inline-flex items-center gap-2 rounded-lg bg-ch-accent px-4 py-2 text-xs font-semibold text-white hover:bg-ch-accent-hover disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {exporting
+                ? `Finalizing Evidence Bundle (${exportPct}%)...`
+                : isFinalized
+                  ? 'Re-Export & Seal Local Bundle'
+                  : 'Generate & Finalize Local Bundle'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Off-screen video element driving the 1920x1080 canvas compositor */}
@@ -406,7 +432,7 @@ export function Step5EvidenceBundle({
 
       {/* Edge-to-Edge Cinema 1920x1080 Stage (Zero Outer Padded Card Wrapper) */}
       <section className="space-y-3.5">
-        <div className="overflow-hidden rounded-xl border border-[#1E2A45] bg-black shadow-[0_20px_54px_rgba(0,0,0,0.58)]">
+        <div className="overflow-hidden rounded-xl border border-ch-border bg-black shadow-[0_18px_48px_rgba(12,24,33,0.22)] dark:shadow-[0_20px_54px_rgba(0,0,0,0.58)]">
           <canvas
             ref={canvasRef}
             width={1920}
@@ -417,13 +443,13 @@ export function Step5EvidenceBundle({
         </div>
 
         {/* Flush Transport & Privacy Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#1C263E] pb-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-ch-border pb-3.5">
           <div className="flex flex-1 items-center gap-3">
             <button
               type="button"
               onClick={handleTogglePlay}
               aria-label={isPlaying ? 'Pause annotated video' : 'Play annotated video'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#1E2A45] bg-[#0E1629] text-white hover:border-[#4F7CFF] hover:bg-[#15203B] transition-colors"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ch-border bg-ch-surface text-ch-ink hover:border-ch-accent hover:bg-ch-hover transition-colors"
             >
               {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </button>
@@ -435,28 +461,33 @@ export function Step5EvidenceBundle({
               step={50}
               value={currentTimeMs}
               onChange={(e) => handleSeekTo(Number(e.target.value))}
-              className="flex-1 accent-[#4F7CFF]"
+              className="flex-1 accent-ch-accent"
             />
-            <span className="font-mono text-xs text-[#C6D1EA] tabular-nums shrink-0">
+            <span className="font-mono text-xs text-ch-body tabular-nums shrink-0">
               {formatElapsedClock(currentTimeMs)} / {formatElapsedClock(durationMs)}
             </span>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#C6D1EA] shrink-0">
-            <input
-              type="checkbox"
+          <div className="inline-flex items-center gap-2.5 text-xs text-ch-body shrink-0">
+            <ChSwitch
+              id="step5-privacy-switch"
               checked={privacyBlurAndMute}
-              onChange={(e) => setPrivacyBlurAndMute(e.target.checked)}
-              className="h-4 w-4 accent-[#4F7CFF]"
+              onChange={setPrivacyBlurAndMute}
+              ariaLabel="Mute Audio and Blur Label Post-Unboxing"
             />
-            <EyeOff className="h-3.5 w-3.5 text-[#8E9DC0]" aria-hidden="true" />
-            <span>Mute Audio &amp; Blur Label Post-Unboxing</span>
-          </label>
+            <label
+              htmlFor="step5-privacy-switch"
+              className="inline-flex cursor-pointer items-center gap-1.5"
+            >
+              <EyeOff className="h-3.5 w-3.5 text-ch-secondary" aria-hidden="true" />
+              <span>Mute Audio &amp; Blur Label Post-Unboxing</span>
+            </label>
+          </div>
         </div>
 
         {/* Timestamp Jump Markers */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="mr-1 font-mono text-[#7E8FB4]">Jump to reveal:</span>
+          <span className="mr-1 font-mono text-ch-muted">Jump to reveal:</span>
           {tally.reveals.map((r) => (
             <button
               key={r.revealIndex}
@@ -464,10 +495,10 @@ export function Step5EvidenceBundle({
               onClick={() => handleSeekTo(r.timestampMs)}
               className={`rounded-md border px-2.5 py-1 font-mono tabular-nums transition-colors whitespace-nowrap ${
                 r.outcome === 'Matched'
-                  ? 'border-[#1E2A45] bg-[#0B101E]/80 text-[#22C55E] hover:border-[#22C55E]/60'
+                  ? 'border-ch-border bg-ch-surface text-ch-emerald-text hover:border-ch-emerald/60'
                   : r.outcome === 'Extra'
-                    ? 'border-[#4F7CFF]/35 bg-[#4F7CFF]/10 text-[#8FB0FF] hover:border-[#4F7CFF]'
-                    : 'border-[#F5B82E]/35 bg-[#F5B82E]/10 text-[#F5B82E] hover:border-[#F5B82E]'
+                    ? 'border-ch-accent/35 bg-ch-accent/10 text-ch-accent-text hover:border-ch-accent'
+                    : 'border-ch-amber/40 bg-ch-amber/12 text-ch-amber-text hover:border-ch-amber'
               }`}
             >
               [{formatTimestampMMSS(r.timestampMs)}] #{r.revealIndex} {r.outcome}
@@ -477,35 +508,35 @@ export function Step5EvidenceBundle({
       </section>
 
       {signError && (
-        <p className="rounded-lg border border-[#E85D4A]/40 bg-[#E85D4A]/10 px-4 py-3 text-xs text-[#F5A89E]">
+        <p className="rounded-lg border border-ch-sac/40 bg-ch-sac/10 px-4 py-3 text-xs text-ch-sac-text">
           {signError}
         </p>
       )}
 
       {/* Open Two-Pane Split Below: Local Bundle Files + Cryptographic Certificate Ledger */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 items-start border-t border-[#1C263E] pt-6">
+      <div className="grid grid-cols-1 xl:grid-cols-12 items-start border-t border-ch-border pt-6">
         {/* LEFT: Exported Bundle Files */}
-        <section className="xl:col-span-6 xl:pr-8 xl:border-r xl:border-[#1C263E] space-y-4">
+        <section className="xl:col-span-6 xl:pr-8 xl:border-r xl:border-ch-border space-y-4">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-base font-semibold text-white">Local Evidence Bundle Files</h2>
-            <span className="font-mono text-xs text-[#8E9DC0] tabular-nums">
+            <h2 className="text-base font-semibold text-ch-ink">Local Evidence Bundle Files</h2>
+            <span className="font-mono text-xs text-ch-secondary tabular-nums">
               {discrepancies.length + tally.counts.missingRemaining} discrepancies logged
             </span>
           </div>
 
           {!bundleFiles ? (
-            <div className="border-y border-[#1C263E] py-12 text-center space-y-1.5">
-              <p className="text-sm font-medium text-[#C6D1EA]">
+            <div className="border-y border-ch-border py-12 text-center space-y-1.5">
+              <p className="text-sm font-medium text-ch-body">
                 Ready to render your 4 local dispute files
               </p>
-              <p className="text-xs text-[#6F7FA3]">
+              <p className="text-xs text-ch-muted">
                 Click &ldquo;Generate Local Evidence Bundle (4 Files)&rdquo; in the header above.
               </p>
             </div>
           ) : (
             <div className="space-y-5">
               {/* Flush 4-Row Native Download List */}
-              <div className="divide-y divide-[#162036] border-y border-[#1C263E]">
+              <div className="divide-y divide-ch-border-subtle border-y border-ch-border">
                 <button
                   type="button"
                   onClick={() =>
@@ -514,18 +545,18 @@ export function Step5EvidenceBundle({
                       bundleFiles.annotatedVideoFilename
                     )
                   }
-                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#10182C]/70 px-2 transition-colors"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-ch-hover/70 px-2 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <Film className="h-4 w-4 text-[#4F7CFF] shrink-0" aria-hidden="true" />
+                    <Film className="h-4 w-4 text-ch-accent-text shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">
+                      <p className="text-xs font-semibold text-ch-ink truncate">
                         {bundleFiles.annotatedVideoFilename}
                       </p>
-                      <p className="font-mono text-[11px] text-[#7E8FB4]">1080p Annotated Video</p>
+                      <p className="font-mono text-[11px] text-ch-muted">1080p Annotated Video</p>
                     </div>
                   </div>
-                  <Download className="h-4 w-4 text-[#8E9DC0] shrink-0" />
+                  <Download className="h-4 w-4 text-ch-secondary shrink-0" />
                 </button>
 
                 <button
@@ -536,20 +567,20 @@ export function Step5EvidenceBundle({
                       'discrepancy-summary.png'
                     )
                   }
-                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#10182C]/70 px-2 transition-colors"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-ch-hover/70 px-2 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <ImageIcon className="h-4 w-4 text-[#22C55E] shrink-0" aria-hidden="true" />
+                    <ImageIcon className="h-4 w-4 text-ch-emerald-text shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">
+                      <p className="text-xs font-semibold text-ch-ink truncate">
                         discrepancy-summary.png
                       </p>
-                      <p className="font-mono text-[11px] text-[#7E8FB4]">
+                      <p className="font-mono text-[11px] text-ch-muted">
                         1-Page Dispute Summary Image
                       </p>
                     </div>
                   </div>
-                  <Download className="h-4 w-4 text-[#8E9DC0] shrink-0" />
+                  <Download className="h-4 w-4 text-ch-secondary shrink-0" />
                 </button>
 
                 <button
@@ -560,18 +591,18 @@ export function Step5EvidenceBundle({
                       'dispute-message.txt'
                     )
                   }
-                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#10182C]/70 px-2 transition-colors"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-ch-hover/70 px-2 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <FileText className="h-4 w-4 text-[#F5B82E] shrink-0" aria-hidden="true" />
+                    <FileText className="h-4 w-4 text-ch-amber-text shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">
+                      <p className="text-xs font-semibold text-ch-ink truncate">
                         dispute-message.txt
                       </p>
-                      <p className="font-mono text-[11px] text-[#7E8FB4]">Seller Dispute Text</p>
+                      <p className="font-mono text-[11px] text-ch-muted">Seller Dispute Text</p>
                     </div>
                   </div>
-                  <Download className="h-4 w-4 text-[#8E9DC0] shrink-0" />
+                  <Download className="h-4 w-4 text-ch-secondary shrink-0" />
                 </button>
 
                 <button
@@ -584,35 +615,35 @@ export function Step5EvidenceBundle({
                       'verification-certificate.json'
                     )
                   }
-                  className="flex w-full items-center justify-between py-3 text-left hover:bg-[#10182C]/70 px-2 transition-colors"
+                  className="flex w-full items-center justify-between py-3 text-left hover:bg-ch-hover/70 px-2 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <FileJson className="h-4 w-4 text-[#8FB0FF] shrink-0" aria-hidden="true" />
+                    <FileJson className="h-4 w-4 text-ch-accent-text shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">
+                      <p className="text-xs font-semibold text-ch-ink truncate">
                         verification-certificate.json
                       </p>
-                      <p className="font-mono text-[11px] text-[#7E8FB4]">Ed25519 Signed JSON</p>
+                      <p className="font-mono text-[11px] text-ch-muted">Ed25519 Signed JSON</p>
                     </div>
                   </div>
-                  <Download className="h-4 w-4 text-[#8E9DC0] shrink-0" />
+                  <Download className="h-4 w-4 text-ch-secondary shrink-0" />
                 </button>
               </div>
 
               {/* Dispute Message Copy Strip */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-[#8E9DC0]">
+                  <span className="font-mono text-xs text-ch-secondary">
                     Seller Dispute Message
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyDisputeMessage}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-2.5 py-1 text-xs text-white hover:border-[#4F7CFF] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-ch-border bg-ch-surface px-2.5 py-1 text-xs text-ch-ink hover:border-ch-accent transition-colors whitespace-nowrap"
                   >
                     {copiedDispute ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-[#22C55E]" />
+                        <Check className="h-3.5 w-3.5 text-ch-emerald-text" />
                         <span>Copied</span>
                       </>
                     ) : (
@@ -623,18 +654,18 @@ export function Step5EvidenceBundle({
                     )}
                   </button>
                 </div>
-                <pre className="max-h-36 overflow-y-auto rounded-lg border border-[#1E2A45] bg-[#0B101E]/75 p-3 whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-[#C6D1EA]">
+                <pre className="max-h-36 overflow-y-auto rounded-lg border border-ch-border bg-ch-well p-3 whitespace-pre-wrap font-mono text-[11px] leading-relaxed text-ch-body">
                   {bundleFiles.disputeMessageText}
                 </pre>
               </div>
 
               {/* Discrepancy Summary Image Preview */}
               <div className="space-y-2">
-                <p className="font-mono text-xs text-[#8E9DC0]">Discrepancy Summary Preview</p>
+                <p className="font-mono text-xs text-ch-secondary">Discrepancy Summary Preview</p>
                 <img
                   src={bundleFiles.discrepancySummaryDataUrl}
                   alt="Generated 1-page Discrepancy Summary report"
-                  className="w-full max-h-72 object-contain rounded-xl border border-[#1E2A45] bg-black"
+                  className="w-full max-h-72 object-contain rounded-xl border border-ch-border bg-black"
                 />
               </div>
             </div>
@@ -645,8 +676,8 @@ export function Step5EvidenceBundle({
         <section className="mt-8 xl:mt-0 xl:col-span-6 xl:pl-8 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#22C55E]" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-white">
+              <ShieldCheck className="h-4 w-4 text-ch-emerald-text" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-ch-ink">
                 Verification Certificate (Ed25519)
               </h2>
             </div>
@@ -654,7 +685,7 @@ export function Step5EvidenceBundle({
               <button
                 type="button"
                 onClick={onJumpToVerifyTab}
-                className="text-xs font-medium text-[#8FB0FF] hover:text-white underline underline-offset-4 whitespace-nowrap"
+                className="text-xs font-medium text-ch-accent-text hover:text-ch-ink underline underline-offset-4 whitespace-nowrap"
               >
                 Open in Verify Tab
               </button>
@@ -662,8 +693,8 @@ export function Step5EvidenceBundle({
           </div>
 
           {!certificate ? (
-            <div className="border-y border-[#1C263E] py-12 text-center space-y-3">
-              <p className="text-xs text-[#8E9DC0]">
+            <div className="border-y border-ch-border py-12 text-center space-y-3">
+              <p className="text-xs text-ch-secondary">
                 {signing
                   ? 'Signing Verification Certificate...'
                   : 'Verification Certificate not yet signed.'}
@@ -672,41 +703,41 @@ export function Step5EvidenceBundle({
                 <button
                   type="button"
                   onClick={handleSignCertificate}
-                  className="rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#0A0E19] hover:bg-[#E6ECF8]"
+                  className="rounded-lg bg-ch-accent px-4 py-2 text-xs font-semibold text-white hover:bg-ch-accent-hover transition-colors"
                 >
                   Sign Verification Certificate
                 </button>
               )}
             </div>
           ) : (
-            <dl className="divide-y divide-[#162036] border-y border-[#1C263E] text-xs font-mono">
+            <dl className="divide-y divide-ch-border-subtle border-y border-ch-border text-xs font-mono">
               <div className="flex justify-between gap-4 py-2.5">
-                <dt className="text-[#7E8FB4]">Certified UTC</dt>
-                <dd className="text-white tabular-nums">{certificate.payload.certifiedAtUtc}</dd>
+                <dt className="text-ch-muted">Certified UTC</dt>
+                <dd className="text-ch-ink tabular-nums">{certificate.payload.certifiedAtUtc}</dd>
               </div>
               <div className="flex justify-between gap-4 py-2.5">
-                <dt className="text-[#7E8FB4]">Provenance</dt>
-                <dd className="flex items-center gap-2 text-[#8FB0FF]">
+                <dt className="text-ch-muted">Provenance</dt>
+                <dd className="flex items-center gap-2 text-ch-accent-text">
                   <span>{certificate.payload.provenance}</span>
-                  <span aria-hidden="true" className="text-[#2E3D61]">/</span>
-                  <span className="text-[#C6D1EA]">
+                  <span aria-hidden="true" className="text-ch-border-strong">/</span>
+                  <span className="text-ch-body">
                     {certificate.payload.hasUnboxingPhase ? 'With Unboxing Phase' : 'Count-Only'}
                   </span>
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-2.5">
-                <dt className="text-[#7E8FB4]">Public Key Fingerprint</dt>
-                <dd className="text-[#22C55E]">{certificate.publicKeyFingerprint}</dd>
+                <dt className="text-ch-muted">Public Key Fingerprint</dt>
+                <dd className="text-ch-emerald-text">{certificate.publicKeyFingerprint}</dd>
               </div>
               <div className="py-2.5">
-                <dt className="text-[#7E8FB4]">Raw Video SHA-256</dt>
-                <dd className="mt-1 break-all text-[#C6D1EA] tabular-nums">
+                <dt className="text-ch-muted">Raw Video SHA-256</dt>
+                <dd className="mt-1 break-all text-ch-body tabular-nums">
                   {certificate.payload.rawVideoSha256}
                 </dd>
               </div>
               <div className="py-2.5">
-                <dt className="text-[#7E8FB4]">Ed25519 Signature</dt>
-                <dd className="mt-1 break-all text-[#6F7FA3]">{certificate.signatureBase64}</dd>
+                <dt className="text-ch-muted">Ed25519 Signature</dt>
+                <dd className="mt-1 break-all text-ch-secondary">{certificate.signatureBase64}</dd>
               </div>
             </dl>
           )}

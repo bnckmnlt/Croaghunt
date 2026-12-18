@@ -114,6 +114,13 @@ if (!fs.existsSync(gitignorePath)) {
   }
 }
 
+const packageLockPath = path.join(ROOT, 'package-lock.json');
+if (!fs.existsSync(packageLockPath)) {
+  failures.push(
+    'Missing package-lock.json at repository root (required by actions/setup-node@v4 cache: npm and npm ci).'
+  );
+}
+
 const envExamplePath = path.join(ROOT, '.env.example');
 if (!fs.existsSync(envExamplePath)) {
   failures.push('Missing .env.example template at repository root.');

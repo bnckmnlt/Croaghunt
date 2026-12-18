@@ -224,7 +224,7 @@ export interface CreditAccountState {
   accountEmail: string;
   creditsRemaining: number;
   isTrialTier: boolean;
-  planName: 'Starter Trial' | 'Pay-As-You-Go' | 'Monthly Pro';
+  planName: 'Starter Trial' | 'Pay-As-You-Go' | 'Collector Monthly' | 'Investigator Pro';
   activeDevices: number;
   maxDevices: number;
   recentTransactions: Array<{
@@ -252,4 +252,168 @@ export interface AuthSessionState {
   displayName: string;
   expiresAtUtc: string;
 }
+
+// Session Lifecycle, Onboarding, Post-Export Finalization & Local History Ledger
+
+export type SessionLifecycleStatus = 'draft' | 'exporting' | 'finalized' | 'incomplete';
+
+export type BundleIntegrityStatus =
+  | 'verified'
+  | 'unverified'
+  | 'missing_files'
+  | 'tampered';
+
+export type SessionPurpose =
+  | 'dispute_claim'
+  | 'mailday_intake'
+  | 'seller_pre_ship'
+  | 'high_value_audit'
+  | 'custom';
+
+export type SessionResolutionStatus = 'open' | 'submitted' | 'resolved';
+
+export interface SessionMetadata {
+  name: string;
+  purpose: SessionPurpose;
+  caseReferenceId?: string;
+  ownerName: string;
+  game: CardGame;
+  notes?: string;
+  tags: string[];
+}
+
+export interface SessionConfigSnapshot {
+  outputDirectoryLabel: string;
+  outputDirectoryPath?: string;
+  outputStorageMode: 'tauri_native' | 'fs_access_handle' | 'browser_vault';
+  privacyBlurAndMute: boolean;
+  peelSensitivity: 'standard' | 'sensitive' | 'strict';
+  includeBundleManifest: boolean;
+  retainRawVideoLink: boolean;
+}
+
+export interface SessionTransactionRef {
+  provider: AuthProviderMode;
+  creditDelta: number;
+  transactionId?: string;
+  planNameAtRun: string;
+  isTrialVerification: boolean;
+  recordedAtUtc: string;
+}
+
+export type IndexedFileRole =
+  | 'annotated_video'
+  | 'discrepancy_summary'
+  | 'dispute_message'
+  | 'verification_certificate'
+  | 'bundle_manifest'
+  | 'raw_video_source';
+
+export interface IndexedFileRef {
+  role: IndexedFileRole;
+  filename: string;
+  relativePath: string;
+  absolutePath?: string;
+  blobStoreKey?: string;
+  mimeType: string;
+  byteSize: number;
+  sha256: string;
+  availability: 'available' | 'missing' | 'permission_required' | 'modified';
+  lastCheckedAtUtc?: string;
+}
+
+export interface BundleManifestFileEntry {
+  role: IndexedFileRole;
+  filename: string;
+  relativePath: string;
+  mimeType: string;
+  byteSize: number;
+  sha256: string;
+}
+
+export interface BundleManifest {
+  schemaVersion: '1.0';
+  bundleId: string;
+  sessionId: string;
+  exportedAtUtc: string;
+  appVersion: string;
+  metadata: SessionMetadata;
+  certificateFingerprint: string;
+  rawVideoSha256: string;
+  orderSourceSha256: string;
+  files: BundleManifestFileEntry[];
+}
+
+export interface VerificationAuditEvent {
+  id: string;
+  verifiedAtUtc: string;
+  trigger: 'export_self_check' | 'manual_history_reverify' | 'verify_tab_import' | 'batch_audit';
+  overallResult: 'passed' | 'failed' | 'partial_missing';
+  signatureValid: boolean;
+  fingerprintValid: boolean;
+  rawVideoMatched: boolean | null;
+  filesChecked: number;
+  filesMatched: number;
+  failureReasons: string[];
+}
+
+export interface SessionOutcomeSummary {
+  counts: TallySummaryCounts;
+  hasDiscrepancies: boolean;
+  discrepancyCount: number;
+  missingCardNames: string[];
+  discrepancyHighlights: Array<{
+    revealIndex: number;
+    timestampMs: number;
+    cardName: string;
+    outcome: Exclude<TallyOutcome, 'Missing'>;
+    detail?: string;
+  }>;
+}
+
+export interface SessionDraftCheckpoint {
+  orderRawText?: string;
+  manifest?: ExpectedManifest;
+  orderSourceSha256?: string;
+  rawVideoFilename?: string;
+  countPhaseStartMs?: number;
+  hasUnboxingPhase?: boolean;
+  isDemoPreset?: boolean;
+}
+
+export interface SessionBundleIndex {
+  bundleId: string;
+  folderName: string;
+  folderLabel: string;
+  folderPath?: string;
+  directoryHandleId?: string;
+  storageMode: 'tauri_native' | 'fs_access_handle' | 'browser_vault';
+  integrityStatus: BundleIntegrityStatus;
+  lastVerifiedAtUtc?: string;
+  manifest: BundleManifest;
+  files: IndexedFileRef[];
+  disputeMessagePreview?: string;
+  certificate?: VerificationCertificate;
+}
+
+export interface SessionRecord {
+  sessionId: string;
+  status: SessionLifecycleStatus;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+  finalizedAtUtc?: string;
+  lastActiveStep: 1 | 2 | 3 | 4 | 5;
+  metadata: SessionMetadata;
+  config: SessionConfigSnapshot;
+  resolutionStatus: SessionResolutionStatus;
+  followUpNotes?: string;
+  provenance?: ProvenanceTier;
+  hasUnboxingPhase?: boolean;
+  outcomeSummary?: SessionOutcomeSummary;
+  transaction?: SessionTransactionRef;
+  bundle?: SessionBundleIndex;
+  verificationHistory: VerificationAuditEvent[];
+  draftCheckpoint?: SessionDraftCheckpoint;
+}
+
 

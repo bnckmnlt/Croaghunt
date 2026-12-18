@@ -35,12 +35,12 @@ Thank you for helping improve **Croaghunt**.
   `Verification Session`, `Unboxing Phase`, `Count Phase`, `Post-Count Review`, `Order Source`, `Expected Manifest`, `Card Stack`, `Matched`, `Variant Mismatch`, `Missing`, `Extra`, `Unidentified`, `AI-Verified`, `User-Annotated`, `Live-Captured`, `Imported-Video`, `Evidence Bundle`, `Discrepancy Summary`, `Verification Certificate`, `Verification Credit`.
 - **Whole-Window Desktop Flow &amp; Open Hairline Layout**:
   - Startup splash (`SplashScreen`) and first-run setup (`OnboardingModal`) render across the full window prior to mounting `DesktopShell`.
-  - Separate workspace panes with whitespace and `1px` hairlines (`border-[#1C263E]`) rather than nested cards-within-cards, and format all numeric telemetry/hashes with `tabular-nums`.
+  - Separate workspace panes with whitespace and `1px` semantic hairlines (`border-ch-border`) rather than nested cards-within-cards, use centralized `@ui-sdk/react` controls from `src/components/ui/primitives.tsx`, and format all numeric telemetry/hashes with `tabular-nums`.
 - **Main-Thread &amp; Canvas Performance**:
   - Draw incremental `O(1)` segments on high-frequency `pointermove` redaction strokes rather than replaying stroke arrays per event.
   - Render `<canvas>` video playback at 60fps while throttling React `setState` clock/scrubber updates to ~10Hz (`>= 90ms`), yield periodically during CPU frame stepping, and revoke every temporary `URL.createObjectURL`.
 - **Zero Stock Card Artwork**: Never fetch, bundle, or display copyrighted card scans or stock art; display only the buyer&apos;s own physical camera crops alongside factual catalog text.
-- **Dual-Runtime Tauri v2 / Web Compatibility**: Keep native capabilities behind `src/media/mediaPipeline.ts` and `src/media/desktopWindowBridge.ts` using runtime `__TAURI_INTERNALS__` detection—never add static top-level `@tauri-apps/api` imports in `src/`.
+- **Dual-Runtime Tauri v2 / Web Compatibility**: Keep native capabilities behind `src/media/mediaPipeline.ts`, `src/media/desktopWindowBridge.ts`, and `src/media/localLedger.ts` using runtime `__TAURI_INTERNALS__` detection—never add static top-level `@tauri-apps/api` imports in `src/`.
 
 ---
 
@@ -53,4 +53,4 @@ npm run check
 npm run build
 ```
 
-`npm run check` runs `scripts/verify-guardrails.mjs` (secret boundary, `.env.example` hygiene, zero basis/scratch artifacts, domain &amp; runtime checks), `tsc --noEmit`, and all 14 unit, cryptographic, auth, and API contract tests.
+`npm run check` runs `scripts/verify-guardrails.mjs` (secret boundary, `.env.example` hygiene, zero basis/scratch artifacts, domain &amp; runtime checks), `tsc --noEmit`, and all 19 unit, bundle-manifest, cryptographic, auth, and API contract tests.

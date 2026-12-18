@@ -1,31 +1,35 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertOctagon,
   CheckCircle2,
   FileJson,
   Film,
-  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Upload,
 } from 'lucide-react';
-import type { VerificationCertificate } from '../types/domain';
+import type { SessionRecord, VerificationCertificate } from '../types/domain';
 import {
   verifyVerificationCertificate,
   type CertificateVerificationReport,
 } from '../engine/certificateVerifier';
 import { formatTimestampMMSS } from '../media/evidenceCompositor';
+import { getBundleArtifactBlob } from '../media/localLedger';
 
 interface VerifyCertificateViewProps {
   activeSessionVideoBlob: Blob | null;
   activeSessionVideoName: string;
   activeSessionCertificate: VerificationCertificate | null;
+  preloadedRecord?: SessionRecord | null;
+  onClearPreloadedRecord?: () => void;
 }
 
 export function VerifyCertificateView({
   activeSessionVideoBlob,
   activeSessionVideoName,
   activeSessionCertificate,
+  preloadedRecord,
+  onClearPreloadedRecord,
 }: VerifyCertificateViewProps) {
   const [videoFile, setVideoFile] = useState<Blob | null>(null);
   const [videoName, setVideoName] = useState<string>('');
@@ -78,8 +82,38 @@ export function VerifyCertificateView({
     }
   }
 
+  useEffect(() => {
+    if (!preloadedRecord?.bundle?.certificate) return;
+    let active = true;
+    const cert = preloadedRecord.bundle.certificate;
+    setCertObj(cert);
+    setCertName(`verification-certificate.json (${preloadedRecord.metadata.name})`);
+    (async () => {
+      const rawBlob = await getBundleArtifactBlob(
+        preloadedRecord.sessionId,
+        'raw_video_source',
+        undefined,
+        preloadedRecord.bundle?.directoryHandleId
+      );
+      if (!active) return;
+      if (rawBlob) {
+        setVideoFile(rawBlob);
+        setVideoName(`raw-video (${preloadedRecord.sessionId})`);
+      } else {
+        setVideoFile(null);
+        setVideoName('');
+      }
+      await runVerification(cert, rawBlob);
+    })();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preloadedRecord?.sessionId]);
+
   async function handleLoadActiveSessionBundle() {
     if (!activeSessionCertificate) return;
+    onClearPreloadedRecord?.();
     setCertObj(activeSessionCertificate);
     setCertName('verification-certificate.json (Current Session)');
     setVideoFile(activeSessionVideoBlob);
@@ -87,31 +121,16 @@ export function VerifyCertificateView({
     await runVerification(activeSessionCertificate, activeSessionVideoBlob);
   }
 
-  async function handleSimulateTamperTest() {
-    if (!certObj) return;
-    const tampered: VerificationCertificate = structuredClone(certObj);
-    if (tampered.payload.finalTally.reveals.length > 0) {
-      const current = tampered.payload.finalTally.reveals[0].outcome;
-      tampered.payload.finalTally.reveals[0].outcome =
-        current === 'Matched' ? 'Extra' : 'Matched';
-    } else {
-      tampered.payload.certifiedAtUtc = '2099-01-01T00:00:00.000Z';
-    }
-    setCertObj(tampered);
-    setCertName(`${certName || 'verification-certificate.json'} [TAMPERED 1 FIELD]`);
-    await runVerification(tampered, videoFile);
-  }
-
   return (
     <div className="space-y-5">
       {/* Compact Workspace Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-[#1C263E] pb-3.5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-ch-border pb-3.5">
         <div>
-          <p className="font-mono text-xs text-[#F5B82E]">Zero-Upload Proof Checker</p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">
+          <p className="font-mono text-xs text-ch-amber-text">Zero-Upload Proof Checker</p>
+          <h1 className="mt-0.5 text-xl font-bold text-ch-ink">
             Verify an Evidence Bundle Locally
           </h1>
-          <p className="mt-0.5 max-w-[66ch] text-xs text-[#8E9DC0]">
+          <p className="mt-0.5 max-w-[66ch] text-xs text-ch-secondary">
             Select a Verification Certificate and its raw video below to confirm neither file was
             modified. Hashing and Ed25519 checks run 100% locally with zero uploads.
           </p>
@@ -121,7 +140,7 @@ export function VerifyCertificateView({
           <button
             type="button"
             onClick={handleLoadActiveSessionBundle}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#4F7CFF]/45 bg-[#4F7CFF]/12 px-3.5 py-1.5 text-xs font-semibold text-[#8FB0FF] hover:bg-[#4F7CFF]/20 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-ch-accent/45 bg-ch-accent/12 px-3.5 py-1.5 text-xs font-semibold text-ch-accent-text hover:bg-ch-accent/20 transition-colors whitespace-nowrap shrink-0"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Load Active Session Bundle</span>
@@ -130,23 +149,23 @@ export function VerifyCertificateView({
       </div>
 
       {/* Unified Two-Slot Hairline Intake Strip (Zero Heavy Dashed Card Boxes) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#1C263E] border-y border-[#1C263E]">
+      <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-ch-border border-y border-ch-border">
         <label
           htmlFor="verify-cert-input"
-          className="group flex cursor-pointer items-center justify-between gap-4 py-3.5 md:pr-6 hover:bg-[#0E1628]/55 transition-colors"
+          className="group flex cursor-pointer items-center justify-between gap-4 py-3.5 md:pr-6 hover:bg-ch-hover/65 px-2 transition-colors"
         >
           <div className="flex items-start gap-3.5 min-w-0">
-            <FileJson className="mt-0.5 h-5 w-5 text-[#4F7CFF] shrink-0" aria-hidden="true" />
+            <FileJson className="mt-0.5 h-5 w-5 text-ch-accent-text shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">
+              <p className="truncate text-sm font-semibold text-ch-ink">
                 {certName || '1. Select verification-certificate.json'}
               </p>
-              <p className="mt-0.5 text-xs text-[#7E8FB4]">
+              <p className="mt-0.5 text-xs text-ch-muted">
                 Checks the server Ed25519 signature and timestamped card log
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-3 py-1.5 text-xs font-medium text-[#C6D1EA] group-hover:border-[#4F7CFF] group-hover:text-white transition-colors whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 text-xs font-medium text-ch-body group-hover:border-ch-accent group-hover:text-ch-ink transition-colors whitespace-nowrap shrink-0">
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{certObj ? 'Replace JSON' : 'Choose JSON'}</span>
           </span>
@@ -162,20 +181,20 @@ export function VerifyCertificateView({
 
         <label
           htmlFor="verify-video-input"
-          className="group flex cursor-pointer items-center justify-between gap-4 py-3.5 md:pl-6 hover:bg-[#0E1628]/55 transition-colors"
+          className="group flex cursor-pointer items-center justify-between gap-4 py-3.5 md:pl-6 hover:bg-ch-hover/65 px-2 transition-colors"
         >
           <div className="flex items-start gap-3.5 min-w-0">
-            <Film className="mt-0.5 h-5 w-5 text-[#22C55E] shrink-0" aria-hidden="true" />
+            <Film className="mt-0.5 h-5 w-5 text-ch-emerald-text shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">
+              <p className="truncate text-sm font-semibold text-ch-ink">
                 {videoName || '2. Select Raw Video (.mp4, .mov, .webm)'}
               </p>
-              <p className="mt-0.5 text-xs text-[#7E8FB4]">
+              <p className="mt-0.5 text-xs text-ch-muted">
                 Computes SHA-256 in memory without uploading video bytes
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1E2A45] bg-[#0B101E]/85 px-3 py-1.5 text-xs font-medium text-[#C6D1EA] group-hover:border-[#22C55E] group-hover:text-white transition-colors whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-ch-border bg-ch-surface px-3 py-1.5 text-xs font-medium text-ch-body group-hover:border-ch-emerald group-hover:text-ch-ink transition-colors whitespace-nowrap shrink-0">
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{videoFile ? 'Replace Video' : 'Choose Video'}</span>
           </span>
@@ -191,7 +210,7 @@ export function VerifyCertificateView({
       </div>
 
       {parseError && (
-        <p className="rounded-lg border border-[#E85D4A]/40 bg-[#E85D4A]/10 px-4 py-3 text-xs text-[#F5A89E]">
+        <p className="rounded-lg border border-ch-sac/40 bg-ch-sac/10 px-4 py-3 text-xs text-ch-sac-text">
           {parseError}
         </p>
       )}
@@ -199,11 +218,11 @@ export function VerifyCertificateView({
       {/* Open Cryptographic Verification Ledger (Zero Outer Card Box) */}
       {!report || !certObj ? (
         <div className="py-10 text-center">
-          <p className="text-sm font-medium text-[#C6D1EA]">
+          <p className="text-sm font-medium text-ch-body">
             Waiting for a Verification Certificate
           </p>
-          <p className="mt-1 max-w-md mx-auto text-xs leading-relaxed text-[#6F7FA3]">
-            Choose a <span className="font-mono text-[#9BA8C7]">verification-certificate.json</span>{' '}
+          <p className="mt-1 max-w-md mx-auto text-xs leading-relaxed text-ch-muted">
+            Choose a <span className="font-mono text-ch-secondary">verification-certificate.json</span>{' '}
             above{activeSessionCertificate ? ', or load your active session bundle' : ''} to inspect
             its Ed25519 signature and SHA-256 video binding.
           </p>
@@ -214,14 +233,14 @@ export function VerifyCertificateView({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
               {report.valid ? (
-                <ShieldCheck className="mt-0.5 h-6 w-6 text-[#22C55E] shrink-0" aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 h-6 w-6 text-ch-emerald-text shrink-0" aria-hidden="true" />
               ) : (
-                <AlertOctagon className="mt-0.5 h-6 w-6 text-[#E85D4A] shrink-0" aria-hidden="true" />
+                <AlertOctagon className="mt-0.5 h-6 w-6 text-ch-sac-text shrink-0" aria-hidden="true" />
               )}
               <div>
                 <h2
                   className={`text-xl font-bold ${
-                    report.valid ? 'text-[#22C55E]' : 'text-[#E85D4A]'
+                    report.valid ? 'text-ch-emerald-text' : 'text-ch-sac-text'
                   }`}
                 >
                   {verifying
@@ -230,11 +249,11 @@ export function VerifyCertificateView({
                       ? 'Verification Certificate Authentic & Untampered'
                       : 'Tamper Detected — Verification Failed'}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs font-mono text-[#8E9DC0] tabular-nums">
+                <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs font-mono text-ch-secondary tabular-nums">
                   <span>Certified {certObj.payload.certifiedAtUtc}</span>
-                  <span aria-hidden="true" className="text-[#2E3D61]">/</span>
-                  <span className="text-[#8FB0FF]">{certObj.payload.provenance}</span>
-                  <span aria-hidden="true" className="text-[#2E3D61]">/</span>
+                  <span aria-hidden="true" className="text-ch-border-strong">/</span>
+                  <span className="text-ch-accent-text">{certObj.payload.provenance}</span>
+                  <span aria-hidden="true" className="text-ch-border-strong">/</span>
                   <span>
                     {certObj.payload.hasUnboxingPhase
                       ? 'Unboxing Phase Included'
@@ -243,24 +262,15 @@ export function VerifyCertificateView({
                 </div>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={handleSimulateTamperTest}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5B82E]/40 bg-[#F5B82E]/10 px-3.5 py-2 text-xs font-semibold text-[#F5B82E] hover:bg-[#F5B82E]/18 transition-colors whitespace-nowrap shrink-0"
-            >
-              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-              <span>Test 1-Field Tamper Detection</span>
-            </button>
           </div>
 
           {/* 3-Column Cryptographic Check Strip Separated Only by Hairlines */}
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#1C263E] border-y border-[#1C263E] py-5 text-xs font-mono">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-ch-border border-y border-ch-border py-5 text-xs font-mono">
             <div className="pb-4 md:pb-0 md:pr-6">
-              <p className="text-[#7E8FB4]">Ed25519 Signature</p>
+              <p className="text-ch-muted">Ed25519 Signature</p>
               <p
                 className={`mt-1.5 flex items-center gap-1.5 text-sm font-bold ${
-                  report.signatureValid ? 'text-[#22C55E]' : 'text-[#E85D4A]'
+                  report.signatureValid ? 'text-ch-emerald-text' : 'text-ch-sac-text'
                 }`}
               >
                 {report.signatureValid ? (
@@ -273,28 +283,28 @@ export function VerifyCertificateView({
             </div>
 
             <div className="py-4 md:py-0 md:px-6">
-              <p className="text-[#7E8FB4]">Signer Fingerprint</p>
+              <p className="text-ch-muted">Signer Fingerprint</p>
               <p
                 className={`mt-1.5 text-sm font-bold ${
-                  report.fingerprintValid ? 'text-[#22C55E]' : 'text-[#E85D4A]'
+                  report.fingerprintValid ? 'text-ch-emerald-text' : 'text-ch-sac-text'
                 }`}
               >
                 {report.fingerprintValid ? 'MATCHED' : 'MISMATCH'}
               </p>
-              <p className="mt-1 truncate text-[11px] text-[#6F7FA3]">
+              <p className="mt-1 truncate text-[11px] text-ch-secondary">
                 {report.computedPublicKeyFingerprint}
               </p>
             </div>
 
             <div className="pt-4 md:pt-0 md:pl-6">
-              <p className="text-[#7E8FB4]">Raw Video SHA-256</p>
+              <p className="text-ch-muted">Raw Video SHA-256</p>
               <p
                 className={`mt-1.5 text-sm font-bold ${
                   !report.videoHashChecked
-                    ? 'text-[#8E9DC0]'
+                    ? 'text-ch-secondary'
                     : report.videoHashValid
-                      ? 'text-[#22C55E]'
-                      : 'text-[#E85D4A]'
+                      ? 'text-ch-emerald-text'
+                      : 'text-ch-sac-text'
                 }`}
               >
                 {!report.videoHashChecked
@@ -303,14 +313,14 @@ export function VerifyCertificateView({
                     ? 'BIT-EXACT MATCH'
                     : 'HASH MISMATCH'}
               </p>
-              <p className="mt-1 truncate text-[11px] text-[#6F7FA3] tabular-nums">
+              <p className="mt-1 truncate text-[11px] text-ch-secondary tabular-nums">
                 {report.computedVideoSha256 || report.expectedVideoSha256}
               </p>
             </div>
           </div>
 
           {report.failureReasons.length > 0 && (
-            <div className="rounded-lg border border-[#E85D4A]/40 bg-[#E85D4A]/10 p-4 space-y-1 text-xs text-[#F5A89E]">
+            <div className="rounded-lg border border-ch-sac/40 bg-ch-sac/10 p-4 space-y-1 text-xs text-ch-sac-text">
               {report.failureReasons.map((reason, idx) => (
                 <p key={idx}>{reason}</p>
               ))}
@@ -320,21 +330,21 @@ export function VerifyCertificateView({
           {/* Flush Certified Audit Log Table */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-ch-ink">
                 Certified Timestamped Card Tally
               </h3>
-              <div className="flex items-center gap-2.5 text-xs font-mono text-[#8E9DC0] tabular-nums">
+              <div className="flex items-center gap-2.5 text-xs font-mono text-ch-secondary tabular-nums">
                 <span>{certObj.payload.finalTally.reveals.length} reveals</span>
-                <span aria-hidden="true" className="text-[#2E3D61]">/</span>
-                <span className="text-[#E85D4A]">
+                <span aria-hidden="true" className="text-ch-border-strong">/</span>
+                <span className="text-ch-sac-text">
                   {certObj.payload.finalTally.counts.missingRemaining} Missing
                 </span>
               </div>
             </div>
 
-            <div className="overflow-x-auto border-y border-[#1C263E]">
+            <div className="overflow-x-auto border-y border-ch-border">
               <table className="w-full text-left text-xs font-mono">
-                <thead className="border-b border-[#1C263E] text-[#7E8FB4]">
+                <thead className="border-b border-ch-border text-ch-muted">
                   <tr>
                     <th className="py-2.5 pr-3 font-medium">#</th>
                     <th className="py-2.5 px-3 font-medium">Time</th>
@@ -344,36 +354,38 @@ export function VerifyCertificateView({
                     <th className="py-2.5 pl-3 font-medium">Attribution</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#162036]">
+                <tbody className="divide-y divide-ch-border-subtle">
                   {certObj.payload.finalTally.reveals.map((r) => (
-                    <tr key={r.revealIndex} className="hover:bg-[#10182C]/65">
-                      <td className="py-2.5 pr-3 text-[#7E8FB4] tabular-nums">{r.revealIndex}</td>
-                      <td className="py-2.5 px-3 text-[#C6D1EA] tabular-nums">
+                    <tr key={r.revealIndex} className="hover:bg-ch-hover/65">
+                      <td className="py-2.5 pr-3 text-ch-muted tabular-nums">{r.revealIndex}</td>
+                      <td className="py-2.5 px-3 text-ch-body tabular-nums">
                         [{formatTimestampMMSS(r.timestampMs)}]
                       </td>
-                      <td className="py-2.5 px-3 font-sans font-medium text-white">
+                      <td className="py-2.5 px-3 font-sans font-medium text-ch-ink">
                         {r.detectedName || 'Unidentified'}
                       </td>
-                      <td className="py-2.5 px-3 text-[#8E9DC0]">
+                      <td className="py-2.5 px-3 text-ch-secondary">
                         <span>
                           {r.detectedSetCode || '—'} #{r.detectedCollectorNumber || '—'}
                         </span>
-                        <span className="ml-2.5 text-[#6F7FA3]">{r.detectedFinish}</span>
+                        <span className="ml-2.5 text-ch-muted">{r.detectedFinish}</span>
                       </td>
                       <td
                         className={`py-2.5 px-3 font-semibold ${
                           r.outcome === 'Matched'
-                            ? 'text-[#22C55E]'
+                            ? 'text-ch-emerald-text'
                             : r.outcome === 'Extra'
-                              ? 'text-[#668EFF]'
-                              : 'text-[#F5B82E]'
+                              ? 'text-ch-accent-text'
+                              : 'text-ch-amber-text'
                         }`}
                       >
                         {r.outcome}
                       </td>
                       <td
                         className={`py-2.5 pl-3 ${
-                          r.attribution === 'User-Annotated' ? 'text-[#F5B82E]' : 'text-[#8FB0FF]'
+                          r.attribution === 'User-Annotated'
+                            ? 'text-ch-amber-text'
+                            : 'text-ch-accent-text'
                         }`}
                       >
                         {r.attribution}

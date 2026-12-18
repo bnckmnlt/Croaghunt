@@ -169,43 +169,43 @@ export function Step3Identification({
   return (
     <div className="space-y-5">
       {/* Compact Workspace Header */}
-      <div className="border-b border-[#1C263E] pb-3.5">
-        <p className="font-mono text-xs text-[#F5B82E] tabular-nums">03 / Card Verification</p>
-        <h1 className="mt-0.5 text-xl font-bold text-white">
+      <div className="border-b border-ch-border pb-3.5">
+        <p className="font-mono text-xs text-ch-amber-text tabular-nums">03 / Card Verification</p>
+        <h1 className="mt-0.5 text-xl font-bold text-ch-ink">
           Identify Revealed Cards &amp; Reconcile Order
         </h1>
-        <p className="mt-0.5 max-w-[66ch] text-xs text-[#8E9DC0]">
+        <p className="mt-0.5 max-w-[66ch] text-xs text-ch-secondary">
           Only tightly cropped Count Phase card faces are read against the factual text catalog.
           Uses 1 Verification Credit with automatic refund on upstream errors.
         </p>
       </div>
 
       {/* Unboxed Pre-Flight Summary Ledger Separated Only by Hairlines */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#1C263E] border-y border-[#1C263E] py-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-ch-border border-y border-ch-border py-4">
         <div className="pb-3 sm:pb-0 sm:pr-6">
-          <p className="font-mono text-xs text-[#8E9DC0]">Count Phase Crops</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
+          <p className="font-mono text-xs text-ch-secondary">Count Phase Crops</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-ch-ink tabular-nums">
             {extractedReveals.length}{' '}
-            <span className="text-sm font-normal text-[#5E6E91]">/ 220</span>
+            <span className="text-sm font-normal text-ch-muted">/ 220</span>
           </p>
-          <p className="mt-1 text-xs text-[#6F7FA3]">Unboxing footage &amp; audio stay local</p>
+          <p className="mt-1 text-xs text-ch-muted">Unboxing footage &amp; audio stay local</p>
         </div>
 
         <div className="py-3 sm:py-0 sm:px-6">
-          <p className="font-mono text-xs text-[#8E9DC0]">Locked Expected Manifest</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
+          <p className="font-mono text-xs text-ch-secondary">Locked Expected Manifest</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-ch-ink tabular-nums">
             {expectedCount}{' '}
-            <span className="text-sm font-normal text-[#8FB0FF]">cards ({manifest.game})</span>
+            <span className="text-sm font-normal text-ch-accent-text">cards ({manifest.game})</span>
           </p>
-          <p className="mt-1 text-xs text-[#6F7FA3]">Factual English card catalog active</p>
+          <p className="mt-1 text-xs text-ch-muted">Factual English card catalog active</p>
         </div>
 
         <div className="pt-3 sm:pt-0 sm:pl-6">
-          <p className="font-mono text-xs text-[#8E9DC0]">Verification Cost</p>
-          <p className="mt-1 font-mono text-2xl font-bold text-[#F5B82E] tabular-nums">
+          <p className="font-mono text-xs text-ch-secondary">Verification Cost</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-ch-amber-text tabular-nums">
             {isUnmeteredOwnKey ? 'Unmetered' : '1 Credit'}
           </p>
-          <p className="mt-1 text-xs text-[#6F7FA3] tabular-nums">
+          <p className="mt-1 text-xs text-ch-muted tabular-nums">
             {isUnmeteredOwnKey
               ? 'Own Server Key active (0 Cloud Credits deducted)'
               : `Available balance: ${account?.creditsRemaining ?? 0} (${account?.planName ?? 'Trial'})`}
@@ -216,8 +216,8 @@ export function Step3Identification({
       {/* Open Action Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-1">
-          <h2 className="text-base font-semibold text-white">Ready to Verify Card Stack</h2>
-          <p className="text-xs text-[#8E9DC0]">
+          <h2 className="text-base font-semibold text-ch-ink">Ready to Verify Card Stack</h2>
+          <p className="text-xs text-ch-secondary">
             Automatic deep-pass escalation runs when foil glare or close set editions are detected.
           </p>
         </div>
@@ -228,7 +228,7 @@ export function Step3Identification({
               type="button"
               disabled={running}
               onClick={handleRunDemoStackAudit}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#F5B82E]/45 bg-[#F5B82E]/12 px-4 py-2.5 text-sm font-semibold text-[#F5B82E] hover:bg-[#F5B82E]/20 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-lg border border-ch-amber/45 bg-ch-amber/12 px-4 py-2.5 text-sm font-semibold text-ch-amber-text hover:bg-ch-amber/20 disabled:opacity-50 transition-colors whitespace-nowrap"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -245,7 +245,7 @@ export function Step3Identification({
             type="button"
             disabled={running}
             onClick={handleRunLiveGeminiVerification}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#4F7CFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#668EFF] disabled:opacity-50 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg bg-ch-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-ch-accent-hover disabled:opacity-50 transition-colors whitespace-nowrap"
           >
             <Cpu className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -260,24 +260,24 @@ export function Step3Identification({
       </div>
 
       {statusMessage && (
-        <div className="flex items-center gap-2.5 border-y border-[#1C263E] py-3 text-xs font-mono text-[#8FB0FF]">
+        <div className="flex items-center gap-2.5 border-y border-ch-border py-3 text-xs font-mono text-ch-accent-text">
           <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{statusMessage}</span>
         </div>
       )}
 
       {refundNotice && (
-        <div className="flex items-center gap-2.5 rounded-lg border border-[#22C55E]/40 bg-[#22C55E]/10 px-4 py-3 text-xs text-[#22C55E]">
+        <div className="flex items-center gap-2.5 rounded-lg border border-ch-emerald/40 bg-ch-emerald/10 px-4 py-3 text-xs text-ch-emerald-text">
           <Coins className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{refundNotice}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-[#E85D4A]/50 bg-[#E85D4A]/10 px-4 py-3 text-xs text-[#F5A89E]">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E85D4A]" aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-lg border border-ch-sac/50 bg-ch-sac/10 px-4 py-3 text-xs text-ch-sac-text">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-[#E85D4A]">Verification Error</p>
+            <p className="font-semibold">Verification Error</p>
             <p className="mt-0.5">{errorMsg}</p>
           </div>
         </div>
@@ -287,36 +287,36 @@ export function Step3Identification({
       {identifications.length > 0 && (
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-semibold text-ch-ink">
               Reconciled Readings ({identifications.length})
             </h3>
-            <span className="flex items-center gap-1.5 text-xs text-[#22C55E]">
+            <span className="flex items-center gap-1.5 text-xs text-ch-emerald-text">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>Catalog checked</span>
             </span>
           </div>
 
-          <div className="divide-y divide-[#162036] border-y border-[#1C263E]">
+          <div className="divide-y divide-ch-border-subtle border-y border-ch-border">
             {identifications.map((id) => (
               <div
                 key={id.revealIndex}
                 className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-[#6F7FA3] tabular-nums w-7">
+                  <span className="font-mono text-ch-muted tabular-nums w-7">
                     #{id.revealIndex}
                   </span>
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-ch-ink">
                     {id.detectedName || 'Unidentified'}
                   </span>
-                  <span className="font-mono text-[#8E9DC0]">
+                  <span className="font-mono text-ch-secondary">
                     {id.detectedSetCode || '—'} #{id.detectedCollectorNumber || '—'}
                   </span>
-                  <span className="font-mono text-[#6F7FA3]">{id.detectedFinish}</span>
+                  <span className="font-mono text-ch-muted">{id.detectedFinish}</span>
                 </div>
                 <div className="flex items-center gap-4 font-mono text-[11px] tabular-nums">
-                  <span className="text-[#C6D1EA]">{Math.round(id.confidence * 100)}%</span>
-                  <span className={id.catalogValidated ? 'text-[#22C55E]' : 'text-[#6F7FA3]'}>
+                  <span className="text-ch-body">{Math.round(id.confidence * 100)}%</span>
+                  <span className={id.catalogValidated ? 'text-ch-emerald-text' : 'text-ch-muted'}>
                     {id.catalogValidated ? 'Catalog Verified' : 'Unindexed'}
                   </span>
                 </div>

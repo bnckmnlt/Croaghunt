@@ -30,9 +30,9 @@ Croaghunt enforces defense-in-depth across repository hygiene, local client exec
 - **Zero Web Storage Token Persistence**: `src/utils/authClient.ts` holds `Authorization: Bearer` session tokens strictly in JavaScript module memory—never in `localStorage` or `sessionStorage`—eliminating persistent token theft vectors.
 - **Server-Enforced Entitlements**: `/api/auth/saas-exchange`, `/api/auth/session`, and `/api/auth/logout` mint, verify, and revoke 256-bit random opaque tokens server-side, routing either metered **Croaghunt Cloud** quota or unmetered **Own Server Key** sessions without ever exposing raw Gemini credentials to the client.
 
-### 3. Webhook &amp; API Endpoint Hardening
+### 3. Webhook, Checkout &amp; API Endpoint Hardening
 - **Raw-Body HMAC Verification**: `POST /api/webhooks/polar` verifies `x-polar-signature` using `crypto.timingSafeEqual` over the exact unparsed request buffer (`req.rawBody`).
-- **Production Webhook Enforcement**: When `NODE_ENV=production`, webhook requests fail closed (`503`) if `POLAR_WEBHOOK_SECRET` is unset.
+- **Production Webhook &amp; Checkout Enforcement**: When `NODE_ENV=production`, `POST /api/webhooks/polar` fails closed (`503`) if `POLAR_WEBHOOK_SECRET` is unset, and `POST /api/billing/checkout` fails closed (`503`) unless a valid `https://` `CROAGHUNT_SAAS_BILLING_URL` (or `POLAR_CHECKOUT_URL`) is configured (preventing open-redirect or spoofed preview fulfillment).
 - **Strict Payload Validation &amp; Resource Caps**:
   - `POST` endpoints enforce `application/json` (`415` on non-JSON) and validate `x-croaghunt-device-id` headers (`^[a-zA-Z0-9._:-]{3,80}$`).
   - Session IDs must match `^[a-zA-Z0-9_-]{3,80}$`.
@@ -40,11 +40,13 @@ Croaghunt enforces defense-in-depth across repository hygiene, local client exec
   - Card crop OCR requires a locked Expected Manifest, max 220 crops per session, and max 450 KB per JPEG crop, with automatic credit refunds on upstream `5xx` errors.
   - Sliding-window rate limiting protects `/api/*` routes with `Retry-After` headers.
 
-### 4. Local-First Media &amp; Privacy Boundary
+### 4. Local-First Media, Ledger &amp; Export Safety
 - Backend routes explicitly reject payloads tagged `phase: "UNBOXING"` or containing `audioBase64`.
-- Raw unboxing/counting videos are hashed (`SHA-256`) and composited (`1920x1080`) locally on the user&apos;s machine and are never uploaded to or stored on Croaghunt servers.
+- Raw unboxing/counting videos, exported Evidence Bundles, and Session History Ledger records remain strictly on the user&apos;s machine (`Tauri v2 FS` / `File System Access API` + `IndexedDB`) and are never uploaded to or stored on Croaghunt servers.
+- **Cross-Platform Path &amp; Filename Sanitization**: `src/engine/bundleManifest.ts` strips path traversal (`..`, `/`, `\`), control characters, illegal NTFS characters, and Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`) before generating bundle folder names.
+- **Spreadsheet Formula Neutralization**: CSV exports from Session History neutralize leading `=`, `+`, `-`, `@`, tab, and carriage-return characters to prevent spreadsheet formula injection.
 
 ### 5. Tamper-Evident Cryptography &amp; Desktop Least Privilege
-- Verification Certificates sign canonicalized JSON payloads (binding `rawVideoSha256`, `orderSourceSha256`, provenance, locked Expected Manifest, and timestamped card tally) with `Ed25519`, verified locally via Web Crypto (`crypto.subtle`).
+- Verification Certificates sign canonicalized JSON payloads (binding `rawVideoSha256`, `orderSourceSha256`, provenance, locked Expected Manifest, and timestamped card tally) with `Ed25519`, verified locally via Web Crypto (`crypto.subtle`), while `bundle-manifest.json` records per-artifact `SHA-256` checksums for rapid local re-verification.
 - Express applies `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Permitted-Cross-Domain-Policies: none`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS in production, and `Cache-Control: no-store` on API responses.
 - Tauri v2 desktop capabilities (`src-tauri/capabilities/default.json`) grant only frameless window actions (`minimize`, `toggle-maximize`, `is-maximized`, `close`, `start-dragging`) with zero shell execution.

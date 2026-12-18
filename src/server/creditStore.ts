@@ -17,38 +17,56 @@ export interface DeviceRecord {
 }
 
 export interface PolarProductSpec {
-  productId: 'pack_5' | 'pack_15' | 'pro_monthly';
+  productId: 'collector_monthly' | 'pro_monthly' | 'pack_15' | 'pack_50';
   name: string;
   credits: number;
   priceUsd: string;
   billingCadence: string;
-  planName: 'Pay-As-You-Go' | 'Monthly Pro';
+  planName: 'Pay-As-You-Go' | 'Collector Monthly' | 'Investigator Pro';
+  maxCardsPerSession: number;
+  highlightNote: string;
 }
 
 export const POLAR_PRODUCTS: Record<PolarProductSpec['productId'], PolarProductSpec> = {
-  pack_5: {
-    productId: 'pack_5',
-    name: '5-Credit Verification Pack',
-    credits: 5,
-    priceUsd: '$4.99',
-    billingCadence: 'One-time',
-    planName: 'Pay-As-You-Go',
-  },
-  pack_15: {
-    productId: 'pack_15',
-    name: '15-Credit Verification Pack',
-    credits: 15,
-    priceUsd: '$11.99',
-    billingCadence: 'One-time',
-    planName: 'Pay-As-You-Go',
+  collector_monthly: {
+    productId: 'collector_monthly',
+    name: 'Collector Pass',
+    credits: 25,
+    priceUsd: '$9.00',
+    billingCadence: 'per month',
+    planName: 'Collector Monthly',
+    maxCardsPerSession: 200,
+    highlightNote: 'Rolls over up to 50 credits / 2 devices',
   },
   pro_monthly: {
     productId: 'pro_monthly',
-    name: 'Monthly Pro',
-    credits: 60,
+    name: 'Investigator Pro',
+    credits: 80,
     priceUsd: '$19.00',
     billingCadence: 'per month',
-    planName: 'Monthly Pro',
+    planName: 'Investigator Pro',
+    maxCardsPerSession: 220,
+    highlightNote: 'Priority Flash glare OCR / rolls over up to 160 / 3 devices',
+  },
+  pack_15: {
+    productId: 'pack_15',
+    name: '15-Credit Mailday Pack',
+    credits: 15,
+    priceUsd: '$7.99',
+    billingCadence: 'One-time',
+    planName: 'Pay-As-You-Go',
+    maxCardsPerSession: 200,
+    highlightNote: 'Never expires / works standalone or as top-up',
+  },
+  pack_50: {
+    productId: 'pack_50',
+    name: '50-Credit Vault Pack',
+    credits: 50,
+    priceUsd: '$19.99',
+    billingCadence: 'One-time',
+    planName: 'Pay-As-You-Go',
+    maxCardsPerSession: 220,
+    highlightNote: 'Never expires / seasonal set-release reserve',
   },
 };
 
@@ -63,7 +81,7 @@ export class CreditStore {
   private readonly processedPolarOrders = new Set<string>();
   private readonly transactions: CreditAccountState['recentTransactions'] = [];
 
-  constructor(initialCredits = 2, accountEmail = 'collector@croaghunt.local') {
+  constructor(initialCredits = 3, accountEmail = 'collector@croaghunt.local') {
     this.creditsRemaining = initialCredits;
     this.isTrialTier = true;
     this.planName = 'Starter Trial';

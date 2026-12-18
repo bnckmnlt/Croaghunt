@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
-  ChevronUp,
   Coins,
   FileSearch,
+  History,
+  Moon,
+  PanelBottomOpen,
   Settings,
   ShieldCheck,
+  Sun,
 } from 'lucide-react';
 import type { AuthSessionState, CreditAccountState } from '../types/domain';
+import type { ResolvedDesktopTheme } from '../types/preferences';
 import {
   closeNativeWindow,
   isTauriWindowRuntime,
@@ -21,18 +25,23 @@ import {
 import { SESSION_STEPS, type SessionStep } from './StepStepper';
 import { CroaghuntLogo } from './CroaghuntLogo';
 
-export type ActiveWorkspaceTab = 'session' | 'verify' | 'settings';
+export type ActiveWorkspaceTab = 'session' | 'history' | 'verify' | 'settings';
+export type SessionFlowStage = 'hub' | 'onboarding' | 'steps' | 'finalized';
 
 interface DesktopShellProps {
   activeTab: ActiveWorkspaceTab;
   onSelectTab: (tab: ActiveWorkspaceTab) => void;
+  sessionStage: SessionFlowStage;
   currentStep: SessionStep;
   maxUnlockedStep: SessionStep;
   onSelectStep: (step: SessionStep) => void;
+  historyCount: number;
   account: CreditAccountState | null;
   authSession: AuthSessionState | null;
   onOpenCreditsModal: () => void;
   windowChromeStyle: WindowChromePreference;
+  resolvedTheme: ResolvedDesktopTheme;
+  onToggleTheme: () => void;
   onCloseWindowFallback: () => void;
   children: React.ReactNode;
 }
@@ -45,8 +54,9 @@ const WORKSPACE_TABS: Array<{
   icon: typeof FileSearch;
 }> = [
   { id: 'session', label: 'Verification Session', shortLabel: 'Session', shortcut: 'Alt+1', icon: FileSearch },
-  { id: 'verify', label: 'Verify Certificate', shortLabel: 'Verify', shortcut: 'Alt+2', icon: ShieldCheck },
-  { id: 'settings', label: 'Settings', shortLabel: 'Settings', shortcut: 'Alt+3', icon: Settings },
+  { id: 'history', label: 'Session History', shortLabel: 'History', shortcut: 'Alt+2', icon: History },
+  { id: 'verify', label: 'Verify Certificate', shortLabel: 'Verify', shortcut: 'Alt+3', icon: ShieldCheck },
+  { id: 'settings', label: 'Settings', shortLabel: 'Settings', shortcut: 'Alt+4', icon: Settings },
 ];
 
 function WindowControls({
@@ -86,7 +96,7 @@ function WindowControls({
           onClick={onClose}
           title={closeLabel}
           aria-label={closeLabel}
-          className="flex h-3 w-3 items-center justify-center rounded-full bg-[#E85D4A] text-[#3B0D07] ring-1 ring-black/25 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+          className="flex h-3 w-3 items-center justify-center rounded-full bg-[#E5563A] text-[#3B0D07] ring-1 ring-black/20 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
         >
           <svg
             viewBox="0 0 10 10"
@@ -106,7 +116,7 @@ function WindowControls({
           onClick={onMinimize}
           title={minimizeLabel}
           aria-label={minimizeLabel}
-          className="flex h-3 w-3 items-center justify-center rounded-full bg-[#F5B82E] text-[#3F2B00] ring-1 ring-black/25 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+          className="flex h-3 w-3 items-center justify-center rounded-full bg-[#F0B429] text-[#3F2B00] ring-1 ring-black/20 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
         >
           <svg
             viewBox="0 0 10 10"
@@ -126,7 +136,7 @@ function WindowControls({
           onClick={onToggleMaximize}
           title={maximizeLabel}
           aria-label={maximizeLabel}
-          className="flex h-3 w-3 items-center justify-center rounded-full bg-[#22C55E] text-[#052E14] ring-1 ring-black/25 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+          className="flex h-3 w-3 items-center justify-center rounded-full bg-[#22C55E] text-[#052E14] ring-1 ring-black/20 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
         >
           <svg
             viewBox="0 0 10 10"
@@ -159,7 +169,7 @@ function WindowControls({
           onClick={onMinimize}
           title={minimizeLabel}
           aria-label={minimizeLabel}
-          className="flex w-11 items-center justify-center text-[#9BA8C7] hover:bg-[#162038] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4F7CFF]"
+          className="flex w-11 items-center justify-center text-ch-secondary hover:bg-ch-elevated hover:text-ch-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ch-accent"
         >
           <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
             <path d="M1 5.2H9" stroke="currentColor" strokeWidth="1.1" />
@@ -170,7 +180,7 @@ function WindowControls({
           onClick={onToggleMaximize}
           title={maximizeLabel}
           aria-label={maximizeLabel}
-          className="flex w-11 items-center justify-center text-[#9BA8C7] hover:bg-[#162038] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4F7CFF]"
+          className="flex w-11 items-center justify-center text-ch-secondary hover:bg-ch-elevated hover:text-ch-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ch-accent"
         >
           {isMaximized ? (
             <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
@@ -201,7 +211,7 @@ function WindowControls({
           onClick={onClose}
           title={closeLabel}
           aria-label={closeLabel}
-          className="flex w-11 items-center justify-center text-[#9BA8C7] hover:bg-[#E85D4A] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4F7CFF]"
+          className="flex w-11 items-center justify-center text-ch-secondary hover:bg-ch-sac hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ch-accent"
         >
           <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
             <path
@@ -216,7 +226,7 @@ function WindowControls({
     );
   }
 
-  // Linux (GNOME / KDE Breeze-Dark Investigator circular headerbar buttons)
+  // Linux (GNOME / KDE circular headerbar buttons)
   return (
     <div
       className="flex items-center gap-1.5 shrink-0"
@@ -228,7 +238,7 @@ function WindowControls({
         onClick={onMinimize}
         title={minimizeLabel}
         aria-label={minimizeLabel}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-[#1E2A45] bg-[#10172B] text-[#9BA8C7] hover:border-[#344875] hover:bg-[#17223D] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+        className="flex h-6 w-6 items-center justify-center rounded-full border border-ch-border bg-ch-surface text-ch-secondary hover:border-ch-border-strong hover:bg-ch-elevated hover:text-ch-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
       >
         <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
           <path d="M2.2 5.5H7.8" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
@@ -239,7 +249,7 @@ function WindowControls({
         onClick={onToggleMaximize}
         title={maximizeLabel}
         aria-label={maximizeLabel}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-[#1E2A45] bg-[#10172B] text-[#9BA8C7] hover:border-[#344875] hover:bg-[#17223D] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+        className="flex h-6 w-6 items-center justify-center rounded-full border border-ch-border bg-ch-surface text-ch-secondary hover:border-ch-border-strong hover:bg-ch-elevated hover:text-ch-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
       >
         <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
           <rect
@@ -259,7 +269,7 @@ function WindowControls({
         onClick={onClose}
         title={closeLabel}
         aria-label={closeLabel}
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-[#1E2A45] bg-[#10172B] text-[#9BA8C7] hover:border-[#E85D4A] hover:bg-[#E85D4A] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+        className="flex h-6 w-6 items-center justify-center rounded-full border border-ch-border bg-ch-surface text-ch-secondary hover:border-ch-sac hover:bg-ch-sac hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
       >
         <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
           <path
@@ -277,22 +287,26 @@ function WindowControls({
 /**
  * Focus Dock native desktop shell with a custom cross-platform Investigator Window Title Bar
  * (Windows, macOS, and Linux) wired to Tauri v2 frameless window IPC (`data-tauri-drag-region`)
- * with working Web/Preview fallbacks.
+ * with working Web/Preview fallbacks and 1-click Desktop Light / Dark mode toggle.
  */
 export function DesktopShell({
   activeTab,
   onSelectTab,
+  sessionStage,
   currentStep,
   maxUnlockedStep,
   onSelectStep,
+  historyCount,
   account,
   authSession,
   onOpenCreditsModal,
   windowChromeStyle,
+  resolvedTheme,
+  onToggleTheme,
   onCloseWindowFallback,
   children,
 }: DesktopShellProps) {
-  const creditCount = account?.creditsRemaining ?? 2;
+  const creditCount = account?.creditsRemaining ?? 3;
   const activeStepMeta = SESSION_STEPS.find((s) => s.step === currentStep) ?? SESSION_STEPS[0];
 
   const resolvedOs = useMemo(
@@ -307,10 +321,18 @@ export function DesktopShell({
 
   const activeBreadcrumb =
     activeTab === 'session'
-      ? `Verification Session / ${activeStepMeta.label}`
-      : activeTab === 'verify'
-        ? 'Verify Certificate'
-        : 'Settings';
+      ? sessionStage === 'hub'
+        ? 'Session Hub / Recent Audits'
+        : sessionStage === 'onboarding'
+          ? 'Verification Session / Setup'
+          : sessionStage === 'finalized'
+            ? 'Verification Session / Finalized'
+            : `Verification Session / ${activeStepMeta.label}`
+      : activeTab === 'history'
+        ? 'Session History'
+        : activeTab === 'verify'
+          ? 'Verify Certificate'
+          : 'Settings';
 
   useEffect(() => {
     function handleFullscreenChange() {
@@ -320,7 +342,7 @@ export function DesktopShell({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
-  // Quick desktop keyboard navigation: Alt+1 (Session), Alt+2 (Verify), Alt+3 (Settings)
+  // Quick desktop keyboard navigation: Alt+1 (Session), Alt+2 (History), Alt+3 (Verify), Alt+4 (Settings)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
@@ -329,8 +351,11 @@ export function DesktopShell({
         onSelectTab('session');
       } else if (e.key === '2') {
         e.preventDefault();
-        onSelectTab('verify');
+        onSelectTab('history');
       } else if (e.key === '3') {
+        e.preventDefault();
+        onSelectTab('verify');
+      } else if (e.key === '4') {
         e.preventDefault();
         onSelectTab('settings');
       }
@@ -357,7 +382,6 @@ export function DesktopShell({
       return;
     }
 
-    // Browser / preview fallback: attempt native Fullscreen API, else toggle expanded full-bleed workspace
     try {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
@@ -402,19 +426,19 @@ export function DesktopShell({
         type="button"
         onClick={() => onSelectTab('session')}
         aria-label="Croaghunt Home"
-        className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+        className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
       >
         <CroaghuntLogo variant="mark" size={20} />
-        <span className="text-xs font-semibold text-white whitespace-nowrap shrink-0">
+        <span className="font-display text-xs font-semibold tracking-tight text-ch-ink whitespace-nowrap shrink-0">
           Croaghunt
         </span>
       </button>
-      <span aria-hidden="true" className="text-xs text-[#2D3C5E]">
+      <span aria-hidden="true" className="text-xs text-ch-muted">
         /
       </span>
       <span
         data-tauri-drag-region
-        className="truncate text-xs text-[#8E9DC0]"
+        className="truncate text-xs text-ch-secondary"
       >
         {activeBreadcrumb}
       </span>
@@ -426,6 +450,25 @@ export function DesktopShell({
     ? 'Own Server Key (Unmetered)'
     : `Croaghunt Cloud (${authSession?.accountEmail ?? account?.accountEmail ?? 'Managed Quota'})`;
 
+  const nextThemeLabel =
+    resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+
+  const themeToggleAction = (
+    <button
+      type="button"
+      onClick={onToggleTheme}
+      title={nextThemeLabel}
+      aria-label={nextThemeLabel}
+      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-ch-border bg-ch-surface/90 text-ch-secondary hover:border-ch-accent hover:text-ch-ink transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
+    >
+      {resolvedTheme === 'dark' ? (
+        <Sun className="h-3.5 w-3.5 text-ch-amber-text" aria-hidden="true" />
+      ) : (
+        <Moon className="h-3.5 w-3.5 text-ch-accent-text" aria-hidden="true" />
+      )}
+    </button>
+  );
+
   const creditAction = (
     <button
       type="button"
@@ -436,15 +479,17 @@ export function DesktopShell({
           ? 'Own Server Key (Unmetered)'
           : `${creditCount} ${creditCount === 1 ? 'Verification Credit' : 'Verification Credits'}`
       }
-      className="inline-flex items-center gap-2 rounded-md border border-[#1E2A45] bg-[#0D1425]/90 px-2.5 py-1 text-xs font-medium text-white hover:border-[#4F7CFF] hover:bg-[#141E36] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+      className="inline-flex items-center gap-2 rounded-md border border-ch-border bg-ch-surface/90 px-2.5 py-1 text-xs font-medium text-ch-ink hover:border-ch-accent hover:bg-ch-hover transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
     >
-      <Coins className="h-3.5 w-3.5 text-[#F5B82E]" aria-hidden="true" />
+      <Coins className="h-3.5 w-3.5 text-ch-amber-text" aria-hidden="true" />
       {isUnmeteredOwnKey ? (
-        <span className="text-[#BAC7E3]">Server Key (Unmetered)</span>
+        <span className="text-ch-body">Server Key (Unmetered)</span>
       ) : (
         <>
-          <span className="font-mono font-semibold text-[#F5B82E] tabular-nums">{creditCount}</span>
-          <span className="text-[#BAC7E3]">
+          <span className="font-mono font-semibold text-ch-amber-text tabular-nums">
+            {creditCount}
+          </span>
+          <span className="text-ch-body">
             {creditCount === 1 ? 'Verification Credit' : 'Verification Credits'}
           </span>
         </>
@@ -456,7 +501,7 @@ export function DesktopShell({
     <div
       data-layout="focus-dock"
       data-window-chrome={resolvedOs}
-      className="ch-workbench-bg relative flex h-screen w-screen flex-col overflow-hidden text-[#F1F5FF]"
+      className="ch-workbench-bg relative flex h-screen w-screen flex-col overflow-hidden text-ch-ink"
     >
       {/* Cross-Platform Frameless Investigator Window Title Bar (Windows / macOS / Linux) */}
       <header
@@ -467,7 +512,7 @@ export function DesktopShell({
           if (target.closest('button, a, input, select')) return;
           void handleToggleMaximizeWindow();
         }}
-        className="desktop-chrome relative flex h-10 shrink-0 items-center justify-between gap-6 border-b border-[#19233B] bg-[#070B14]/92 px-4 shadow-[inset_0_1px_0_rgba(124,158,255,0.09)] backdrop-blur-md"
+        className="desktop-chrome relative flex h-10 shrink-0 items-center justify-between gap-6 border-b border-ch-border bg-ch-chrome/92 px-4 backdrop-blur-md"
       >
         {resolvedOs === 'macos' ? (
           <>
@@ -490,8 +535,11 @@ export function DesktopShell({
               {brandAndTrail}
             </div>
 
-            {/* Zone 3 (macOS): Right Verification Credit Action */}
-            <div className="flex items-center shrink-0">{creditAction}</div>
+            {/* Zone 3 (macOS): Right Theme Toggle + Verification Credit Action */}
+            <div className="flex items-center gap-2 shrink-0">
+              {themeToggleAction}
+              {creditAction}
+            </div>
           </>
         ) : (
           <>
@@ -501,10 +549,11 @@ export function DesktopShell({
             {/* Zone 2 (Windows & Linux): Flexible Drag Handle Spacer */}
             <div data-tauri-drag-region className="flex-1 h-full min-w-[24px]" />
 
-            {/* Zone 3 (Windows & Linux): Verification Credit Action + Native OS Window Controls */}
-            <div className="flex items-center gap-3 shrink-0">
+            {/* Zone 3 (Windows & Linux): Theme Toggle + Credit Action + Native OS Window Controls */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              {themeToggleAction}
               {creditAction}
-              <span aria-hidden="true" className="h-4 w-px bg-[#1B2640]" />
+              <span aria-hidden="true" className="h-4 w-px bg-ch-border" />
               <WindowControls
                 os={resolvedOs}
                 isMaximized={isMaximized}
@@ -541,16 +590,16 @@ export function DesktopShell({
             type="button"
             onClick={() => setDockMinimized(false)}
             aria-label="Restore Focus Dock"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#243252]/90 bg-[#0B101E]/92 px-3 py-1 text-xs font-medium text-[#BAC7E3] shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-md hover:border-[#4F7CFF] hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-ch-border bg-ch-surface/94 px-3 py-1 text-xs font-medium text-ch-body shadow-[0_12px_28px_rgba(11,25,32,0.14)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.58)] backdrop-blur-md hover:border-ch-accent hover:text-ch-ink transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent"
           >
-            <ChevronUp className="h-3.5 w-3.5 text-[#F5B82E]" aria-hidden="true" />
+            <PanelBottomOpen className="h-3.5 w-3.5 text-ch-amber-text" aria-hidden="true" />
             <span>Restore Focus Dock</span>
           </button>
         </div>
       ) : (
         <nav
           aria-label="Primary"
-          className="desktop-chrome fixed bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-[#243252]/90 bg-[#0B101E]/92 px-1.5 py-1 shadow-[0_16px_40px_rgba(0,0,0,0.62)] backdrop-blur-md"
+          className="desktop-chrome fixed bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-ch-border bg-ch-surface/94 px-1.5 py-1 shadow-[0_14px_34px_rgba(11,25,32,0.16)] dark:shadow-[0_18px_42px_rgba(0,0,0,0.65)] backdrop-blur-md"
         >
           {WORKSPACE_TABS.map(({ id, shortLabel, label, shortcut, icon: Icon }) => {
             const active = activeTab === id;
@@ -562,25 +611,34 @@ export function DesktopShell({
                 aria-label={label}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onSelectTab(id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF] ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent ${
                   active
-                    ? 'bg-[#4F7CFF] text-white'
-                    : 'text-[#9BA8C7] hover:bg-[#151E34] hover:text-white'
+                    ? 'bg-ch-accent text-white'
+                    : 'text-ch-secondary hover:bg-ch-hover hover:text-ch-ink'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{shortLabel}</span>
+                {id === 'history' && historyCount > 0 && (
+                  <span
+                    className={`font-mono text-[10px] tabular-nums ${
+                      active ? 'text-white/85' : 'text-ch-muted'
+                    }`}
+                  >
+                    {historyCount}
+                  </span>
+                )}
               </button>
             );
           })}
 
-          {activeTab === 'session' && (
+          {activeTab === 'session' && (sessionStage === 'steps' || sessionStage === 'finalized') && (
             <>
-              <span aria-hidden="true" className="mx-1 h-4 w-px bg-[#202C47]" />
+              <span aria-hidden="true" className="mx-1 h-4 w-px bg-ch-border" />
               <div className="flex items-center gap-0.5" aria-label="Verification Session Steps">
                 {SESSION_STEPS.map(({ step, shortLabel, label }) => {
-                  const isCurrent = currentStep === step;
-                  const isComplete = step < currentStep;
+                  const isCurrent = sessionStage === 'steps' && currentStep === step;
+                  const isComplete = sessionStage === 'finalized' || step < currentStep;
                   const isReachable = step <= maxUnlockedStep;
                   return (
                     <button
@@ -591,21 +649,21 @@ export function DesktopShell({
                       aria-label={`Step ${step}: ${label}`}
                       aria-current={isCurrent ? 'step' : undefined}
                       onClick={() => isReachable && onSelectStep(step)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7CFF] ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ch-accent ${
                         isCurrent
-                          ? 'bg-[#17223D] text-white'
+                          ? 'bg-ch-elevated text-ch-ink'
                           : isReachable
-                            ? 'text-[#9BA8C7] hover:bg-[#141D33] hover:text-white'
-                            : 'text-[#4C5A7A] cursor-not-allowed'
+                            ? 'text-ch-secondary hover:bg-ch-hover hover:text-ch-ink'
+                            : 'text-ch-muted/60 cursor-not-allowed'
                       }`}
                     >
                       <span
                         className={`inline-flex items-center justify-center font-mono text-[11px] font-semibold tabular-nums ${
                           isCurrent
-                            ? 'text-[#F5B82E]'
+                            ? 'text-ch-amber-text'
                             : isComplete
-                              ? 'text-[#22C55E]'
-                              : 'text-[#68789C]'
+                              ? 'text-ch-emerald-text'
+                              : 'text-ch-muted'
                         }`}
                       >
                         {isComplete ? <Check className="h-3 w-3" aria-hidden="true" /> : step}

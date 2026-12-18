@@ -1,36 +1,86 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Croaghunt Investigation Palette (60-30-10 discipline) */
-  --color-ch-canvas: #0A0E19;
-  --color-ch-chrome: #0D1220;
-  --color-ch-surface: #111728;
-  --color-ch-elevated: #161F35;
-  --color-ch-border: #222D47;
-  --color-ch-indigo: #4F7CFF;
-  --color-ch-indigo-hover: #668EFF;
-  --color-ch-amber: #F5B82E;
-  --color-ch-coral: #E85D4A;
-  --color-ch-emerald: #22C55E;
+  /* Croaghunt Amphibian Investigation System — Desktop Light Mode Defaults (60-30-10) */
+  --color-ch-canvas: #F3F6F7;
+  --color-ch-chrome: #E6EEF0;
+  --color-ch-surface: #FFFFFF;
+  --color-ch-well: #EAF0F2;
+  --color-ch-elevated: #DCE7EB;
+  --color-ch-hover: #E5EEF1;
+  --color-ch-border: #C9D8DE;
+  --color-ch-border-subtle: #D8E4E8;
+  --color-ch-border-strong: #9FB6BF;
+
+  --color-ch-ink: #0B1920;
+  --color-ch-body: #1F3642;
+  --color-ch-secondary: #415B68;
+  --color-ch-muted: #577280;
+
+  /* Croagunk Amphibian Petrol-Teal Primary Accent */
+  --color-ch-accent: #0B6E80;
+  --color-ch-accent-hover: #085A69;
+  --color-ch-accent-text: #086272;
+
+  /* Croagunk Cheek-Sac Vermilion */
+  --color-ch-sac: #C93E24;
+  --color-ch-sac-hover: #B2341C;
+  --color-ch-sac-text: #B5321A;
+
+  /* Croagunk Slit-Eye Venom Amber */
+  --color-ch-amber: #C9820A;
+  --color-ch-amber-hover: #B27206;
+  --color-ch-amber-text: #945B00;
+
+  /* Verified Forensic Emerald */
+  --color-ch-emerald: #15803D;
+  --color-ch-emerald-hover: #126B33;
+  --color-ch-emerald-text: #137235;
 }
 
 :root {
+  color-scheme: light;
+}
+
+/* Croaghunt Amphibian Investigation System — Desktop Dark Mode Overrides */
+.dark {
   color-scheme: dark;
-  --bg-canvas: #0A0E19;
-  --bg-chrome: #0D1220;
-  --bg-surface: #111728;
-  --bg-elevated: #161F35;
-  --border-subtle: #222D47;
-  --text-primary: #F1F5FF;
-  --text-secondary: #9BA8C7;
-  --accent-indigo: #4F7CFF;
-  --accent-amber: #F5B82E;
-  --accent-coral: #E85D4A;
-  --accent-emerald: #22C55E;
+
+  --color-ch-canvas: #080E12;
+  --color-ch-chrome: #060B0E;
+  --color-ch-surface: #0D161C;
+  --color-ch-well: #0A1217;
+  --color-ch-elevated: #14232C;
+  --color-ch-hover: #111E26;
+  --color-ch-border: #1C2E3A;
+  --color-ch-border-subtle: #15242E;
+  --color-ch-border-strong: #2B4657;
+
+  --color-ch-ink: #ECF4F7;
+  --color-ch-body: #C4D7E0;
+  --color-ch-secondary: #88A3B0;
+  --color-ch-muted: #637F8E;
+
+  --color-ch-accent: #0D7F94;
+  --color-ch-accent-hover: #1095AD;
+  --color-ch-accent-text: #3ED0E6;
+
+  --color-ch-sac: #D4452A;
+  --color-ch-sac-hover: #E5563A;
+  --color-ch-sac-text: #F57D66;
+
+  --color-ch-amber: #F0B429;
+  --color-ch-amber-hover: #F7C348;
+  --color-ch-amber-text: #F3BE40;
+
+  --color-ch-emerald: #1F9D55;
+  --color-ch-emerald-hover: #24B362;
+  --color-ch-emerald-text: #3AD478;
 }
 
 @layer base {
@@ -45,8 +95,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
+    background-color: var(--color-ch-canvas);
+    color: var(--color-ch-ink);
     letter-spacing: 0.005em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -56,9 +106,11 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
-    letter-spacing: 0em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -81,15 +133,15 @@
   scrollbar-gutter: stable;
 }
 
-/* Tactile Collector's Optical Inspection Desk Backdrop (whisper-subtle <3% dot texture) */
+/* Tactile Collector's Optical Inspection Desk Backdrop — Light Mode (Mineral Daylight Lab) */
 .ch-workbench-bg {
-  background-color: #080C16;
+  background-color: var(--color-ch-canvas);
   background-image:
-    radial-gradient(920px 520px at 10% -6%, rgba(79, 124, 255, 0.075), transparent 68%),
-    radial-gradient(760px 440px at 92% -8%, rgba(245, 184, 46, 0.042), transparent 65%),
-    radial-gradient(rgba(143, 176, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(to right, rgba(110, 142, 220, 0.012) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(110, 142, 220, 0.012) 1px, transparent 1px);
+    radial-gradient(920px 520px at 10% -6%, rgba(11, 110, 128, 0.06), transparent 68%),
+    radial-gradient(760px 440px at 92% -8%, rgba(201, 130, 10, 0.045), transparent 65%),
+    radial-gradient(rgba(11, 25, 32, 0.032) 1px, transparent 1px),
+    linear-gradient(to right, rgba(11, 25, 32, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 25, 32, 0.018) 1px, transparent 1px);
   background-size:
     100% 100%,
     100% 100%,
@@ -104,16 +156,55 @@
     0 0;
 }
 
+/* Tactile Collector's Optical Inspection Desk Backdrop — Dark Mode (Nocturnal Optical Darkroom) */
+.dark .ch-workbench-bg {
+  background-color: var(--color-ch-canvas);
+  background-image:
+    radial-gradient(920px 520px at 10% -6%, rgba(14, 138, 158, 0.085), transparent 68%),
+    radial-gradient(760px 440px at 92% -8%, rgba(240, 180, 41, 0.04), transparent 65%),
+    radial-gradient(rgba(140, 210, 224, 0.024) 1px, transparent 1px),
+    linear-gradient(to right, rgba(110, 178, 194, 0.012) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(110, 178, 194, 0.012) 1px, transparent 1px);
+}
+
+/* Weightless Splash Ambient Field — Light & Dark */
+.ch-splash-ambient {
+  background-image: radial-gradient(
+    620px 380px at 50% 40%,
+    rgba(11, 110, 128, 0.095),
+    rgba(201, 130, 10, 0.035) 48%,
+    transparent 74%
+  );
+}
+
+.dark .ch-splash-ambient {
+  background-image: radial-gradient(
+    620px 380px at 50% 40%,
+    rgba(14, 138, 158, 0.14),
+    rgba(240, 180, 41, 0.03) 48%,
+    transparent 74%
+  );
+}
+
 /* Transparent checkerboard utility for Brand Asset logo previews */
 .bg-transparency-grid {
-  background-color: #0E1424;
+  background-color: #E5ECEF;
   background-image:
-    linear-gradient(45deg, #162038 25%, transparent 25%),
-    linear-gradient(-45deg, #162038 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #162038 75%),
-    linear-gradient(-45deg, transparent 75%, #162038 75%);
+    linear-gradient(45deg, #D5E0E4 25%, transparent 25%),
+    linear-gradient(-45deg, #D5E0E4 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #D5E0E4 75%),
+    linear-gradient(-45deg, transparent 75%, #D5E0E4 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.dark .bg-transparency-grid {
+  background-color: #0B1318;
+  background-image:
+    linear-gradient(45deg, #13212A 25%, transparent 25%),
+    linear-gradient(-45deg, #13212A 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #13212A 75%),
+    linear-gradient(-45deg, transparent 75%, #13212A 75%);
 }
 
 /* Subtle splash entrance motion (compositor-only transform & opacity) */
@@ -132,7 +223,7 @@
   animation: chSplashRise 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Subtle native desktop scrollbar */
+/* Subtle native desktop scrollbar (Light & Dark aware) */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -143,12 +234,20 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #23304D;
+  background: #B4C7CF;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #33456D;
+  background: #8EA6B1;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #1F3442;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #2E4C5E;
 }
 
 @media (prefers-reduced-motion: reduce) {

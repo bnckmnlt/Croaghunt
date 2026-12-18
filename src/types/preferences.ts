@@ -2,6 +2,8 @@ import type { CardGame } from './domain';
 import type { WindowChromePreference } from '../media/desktopWindowBridge';
 
 export type PeelSensitivityPreset = 'standard' | 'sensitive' | 'strict';
+export type DesktopThemePreference = 'dark' | 'light' | 'system';
+export type ResolvedDesktopTheme = 'dark' | 'light';
 export type { WindowChromePreference };
 
 export interface CroaghuntPreferences {
@@ -12,6 +14,10 @@ export interface CroaghuntPreferences {
   onboardingCompleted: boolean;
   showSplashOnLaunch: boolean;
   windowChromeStyle: WindowChromePreference;
+  themeMode: DesktopThemePreference;
+  defaultOutputFolderLabel: string;
+  defaultOutputFolderPath?: string;
+  showSessionWalkthrough: boolean;
 }
 
 export const DEFAULT_PREFERENCES: CroaghuntPreferences = {
@@ -22,9 +28,37 @@ export const DEFAULT_PREFERENCES: CroaghuntPreferences = {
   onboardingCompleted: false,
   showSplashOnLaunch: true,
   windowChromeStyle: 'auto',
+  themeMode: 'dark',
+  defaultOutputFolderLabel: 'Croaghunt Local Vault',
+  defaultOutputFolderPath: undefined,
+  showSessionWalkthrough: true,
 };
 
 const STORAGE_KEY = 'croaghunt_preferences_v1';
+
+export function resolveDesktopTheme(
+  themeMode: DesktopThemePreference,
+  systemPrefersDark = true
+): ResolvedDesktopTheme {
+  if (themeMode === 'light') return 'light';
+  if (themeMode === 'dark') return 'dark';
+  return systemPrefersDark ? 'dark' : 'light';
+}
+
+export function detectSystemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+export function applyDesktopThemeToDom(resolved: ResolvedDesktopTheme): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.classList.toggle('dark', resolved === 'dark');
+  root.dataset.theme = resolved;
+  root.style.colorScheme = resolved;
+}
 
 export function sanitizePreferences(
   raw: Partial<CroaghuntPreferences> | null | undefined
@@ -55,6 +89,24 @@ export function sanitizePreferences(
       raw.windowChromeStyle === 'linux'
         ? raw.windowChromeStyle
         : 'auto',
+    themeMode:
+      raw.themeMode === 'light' || raw.themeMode === 'dark' || raw.themeMode === 'system'
+        ? raw.themeMode
+        : DEFAULT_PREFERENCES.themeMode,
+    defaultOutputFolderLabel:
+      typeof raw.defaultOutputFolderLabel === 'string' &&
+      raw.defaultOutputFolderLabel.trim().length > 0
+        ? raw.defaultOutputFolderLabel.trim().slice(0, 180)
+        : DEFAULT_PREFERENCES.defaultOutputFolderLabel,
+    defaultOutputFolderPath:
+      typeof raw.defaultOutputFolderPath === 'string' &&
+      raw.defaultOutputFolderPath.trim().length > 0
+        ? raw.defaultOutputFolderPath.trim().slice(0, 512)
+        : undefined,
+    showSessionWalkthrough:
+      typeof raw.showSessionWalkthrough === 'boolean'
+        ? raw.showSessionWalkthrough
+        : DEFAULT_PREFERENCES.showSessionWalkthrough,
   };
 }
 
